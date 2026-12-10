@@ -117,7 +117,7 @@ header.top{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:w
 .q{font:700 clamp(28px,4vw,40px)/1.08 Fredoka,sans-serif;margin:0;text-wrap:balance}
 .count{color:var(--mute);font-weight:600;font-size:14px;margin:-8px 0 0}
 .timer{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
-.timer b{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--t80),var(--sun));transform-origin:left;transition:transform .25s linear}
+.timer b{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--t85),var(--sun));transform-origin:left;transition:transform .25s linear}
 .timer.low b{background:var(--red)}
 .row{display:flex;gap:10px}
 .inp{flex:1;font:600 18px Nunito,sans-serif;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:light-dark(#f6fafd,#0f1a25);color:var(--ink);min-height:54px}
@@ -623,6 +623,7 @@ drawSky();showRecord();intro();
 .pty-meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.pty-meter i{display:block;height:100%;background:linear-gradient(90deg,#ff7aa2,#d4142f);transition:width .4s}
 .pty-boom{font:700 44px/1 Fredoka,sans-serif;text-align:center;animation:boom .6s cubic-bezier(.3,1.6,.5,1)}
 @keyframes boom{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.pty-secs{font:600 15px Fredoka,sans-serif;color:var(--mute)}.pty-bomb.mine .pty-secs{color:#d4142f}
 .pty-feed{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:14px;color:var(--mute);max-height:120px;overflow:auto}
 </style>
 <script>
@@ -634,7 +635,8 @@ const myId=(()=>{let v=null;try{v=sessionStorage.getItem('gk:pid')}catch(e){}if(
 const LOCAL=location.search.includes('partylocal');
 const canParty=()=>LOCAL||(typeof GK_SUPABASE_URL!=='undefined'&&GK_SUPABASE_URL&&GK_SUPABASE_KEY);
 const FAST=LOCAL&&location.search.includes('fast');/* kun til test */
-const START_HEARTS=2,MAX_HEARTS=3,BONUS=150,FUSE_MIN=FAST?2500:12000,FUSE_MAX=FAST?4000:30000,POP_WAIT=FAST?1500:5200;
+const START_HEARTS=2,MAX_HEARTS=3,BONUS=150,POP_WAIT=FAST?1500:5200;
+let turnEnd=0,turnKey='',tickIv=null;
 let T=null,room=null,me={name:''},isHost=false,S=null,peers=[],hostTimer=null,popTimer=null,lastV=-1,qpool=[];
 
 /* ---------- forbindelse: Supabase Realtime (eller lokal testforbindelse) ---------- */
@@ -659,7 +661,7 @@ function open(code){playing(false);leave(true);
  const def=(ME&&ME.user)||store.get('gk:pname')||'';
  card.innerHTML=`<div class="kicker"><span>Guldkorn Party</span><span>2–10 spillere</span></div>
  <h2 class="q">Send bomben videre 💣</h2>
- <p class="lead" style="font-size:16px">Alle får samme spørgsmål. Når du har bomben, skal du skrive et gyldigt svar, som ingen har sagt endnu – så går bomben videre. Lunten er skjult, så ingen ved, hvornår den springer. Springer den hos dig, mister du et hjerte. Sjældne svar giver ekstra hjerter. Sidste mand tilbage vinder.</p>
+ <p class="lead" style="font-size:16px">Alle får samme spørgsmål. Når du har bomben, har du nogle få sekunder til at skrive et gyldigt svar, som ingen har sagt endnu – så går bomben videre til den næste. Løber din tid ud, springer bomben, og du mister et hjerte. Sjældne svar giver ekstra hjerter. Sidste mand tilbage vinder.</p>
  ${canParty()?`<label class="plab">Dit navn<input class="inp" id="pName" maxlength="16" value="${esc(def)}" placeholder="Fx Kongen" autocomplete="nickname"></label>
  <div class="row"><button class="btn go" id="pNew">Opret et rum</button></div>
  <div class="lh">Eller deltag i en vens rum</div>
@@ -677,7 +679,7 @@ async function join(code,name,host){me.name=name;isHost=host;room=code;S=null;la
  card.innerHTML=`<div class="kicker"><span>Guldkorn Party</span><span>Rum ${esc(code)}</span></div><h2 class="q">Forbinder …</h2><p class="hint">Et øjeblik.</p>`;
  try{T=await connect(code,onMsg,p=>{peers=p;if(isHost)hostPeers();else{hostWatch();if(!S||S.phase=='lobby')render()}})}
  catch(err){card.innerHTML=`<div class="kicker"><span>Guldkorn Party</span><span></span></div><h2 class="q">Kunne ikke forbinde</h2><p>Tjek nettet og prøv igen.</p><div class="spacer"></div><button class="btn go" id="pRe">Prøv igen</button>`;$('#pRe').onclick=()=>open(code);return}
- if(host){S={phase:'lobby',set:'mix',players:[],turn:null,qi:null,used:[],feed:[],round:0,out:[],v:0,host:myId};hostPeers()}
+ if(host){S={phase:'lobby',set:'mix',secs:20,players:[],turn:null,qi:null,used:[],feed:[],round:0,out:[],v:0,host:myId};hostPeers()}
  else{T.send('hello',{id:myId});render();setTimeout(()=>{if(!S)render()},4000)}
  try{history.replaceState(null,'','#party='+code)}catch(e){}}
 
@@ -700,7 +702,7 @@ function broadcast(bump=true){if(!T||!S)return;if(bump)S.v++;T.send('state',S);r
 function hostPeers(){if(!S)return;
  if(S.phase=='lobby'){S.players=peers.map(x=>({id:x.id,name:String(x.name||'?').slice(0,16)}));broadcast();return}
  const ids=new Set(peers.map(x=>x.id));let changed=false;
- S.players.forEach(pl=>{if(pl.alive&&!ids.has(pl.id)){pl.alive=false;pl.left=true;S.out.push(pl.id);S.feed.unshift(`${pl.name} forlod spillet`);changed=true;if(S.turn==pl.id&&S.phase=='playing')S.turn=nextAlive(pl.id)}});
+ S.players.forEach(pl=>{if(pl.alive&&!ids.has(pl.id)){pl.alive=false;pl.left=true;S.out.push(pl.id);S.feed.unshift(`${pl.name} forlod spillet`);changed=true;if(S.turn==pl.id&&S.phase=='playing')setTurn(nextAlive(pl.id))}});
  if(changed){if(alive().length<=1&&S.phase!='over')finish();else broadcast()}}
 const alive=()=>S.players.filter(p=>p.alive);
 function nextAlive(id){const L=S.players;let i=L.findIndex(p=>p.id==id);for(let k=1;k<=L.length;k++){const p=L[(i+k)%L.length];if(p.alive)return p.id}return null}
@@ -712,8 +714,9 @@ function hostStart(){const pl=S.players.slice(0,10);if(pl.length<2)return;
  S.out=[];S.feed=[];S.round=0;qpool=shuffled(poolFor(S.set),Date.now()%1e9);nextRound(S.players[0].id)}
 function nextRound(startId){clearTimeout(hostTimer);
  if(!qpool.length)qpool=shuffled(poolFor(S.set),Date.now()%1e9);
- S.qi=qpool.pop();S.used=[];S.round++;S.turn=startId;S.phase='playing';S.boom=null;
- const fuse=FUSE_MIN+Math.random()*(FUSE_MAX-FUSE_MIN);hostTimer=setTimeout(hostPop,fuse);broadcast()}
+ S.qi=qpool.pop();S.used=[];S.round++;S.phase='playing';S.boom=null;setTurn(startId);broadcast()}
+const turnMs=()=>FAST?3000:(S.secs||20)*1000;
+function setTurn(id){clearTimeout(hostTimer);S.turn=id;S.tn=(S.tn||0)+1;S.left=turnMs();hostTimer=setTimeout(hostPop,turnMs()+400)}
 function hostAnswer(id,text){if(!S||S.phase!='playing'||id!=S.turn)return;const q=Q[S.qi];const hit=judge(q,String(text||'').slice(0,70));
  const rej=why=>{if(id==myId)onMsg('reject',{to:myId,why});else T.send('reject',{to:id,why})};
  if(!hit)return rej(`»${String(text).slice(0,40)}« er ikke et gyldigt svar`);
@@ -721,7 +724,7 @@ function hostAnswer(id,text){if(!S||S.phase!='playing'||id!=S.turn)return;const 
  const pl=S.players.find(p=>p.id==id);S.used.unshift({name:hit.name,pts:hit.pts,by:pl.name});pl.bonus+=hit.pts;
  if(pl.bonus>=BONUS){pl.bonus-=BONUS;if(pl.hearts<MAX_HEARTS){pl.hearts++;S.feed.unshift(`${pl.name} fik et ekstra hjerte ❤️`)}}
  if(hit.pts==100)S.feed.unshift(`${pl.name} fandt guldkornet: ${hit.name}!`);
- S.turn=nextAlive(id);broadcast()}
+ setTurn(nextAlive(id));broadcast()}
 function hostPop(){if(!S||S.phase!='playing')return;const pl=S.players.find(p=>p.id==S.turn);if(!pl)return;
  pl.hearts--;const q=Q[S.qi];const usedN=new Set(S.used.map(u=>u.name));const L=q.list.filter(e=>!usedN.has(e.name));
  S.boom={id:pl.id,name:pl.name,gold:q.list[q.list.length-1].name,gu:usedN.has(q.list[q.list.length-1].name),miss:L.slice(-5,-1).reverse().map(e=>e.name).concat(L.slice(0,2).map(e=>e.name)).slice(0,5)};
@@ -733,7 +736,10 @@ function finish(){clearTimeout(hostTimer);clearTimeout(popTimer);const w=alive()
 
 /* ---------- visning ---------- */
 const hearts=p=>p.alive?'❤️'.repeat(Math.max(0,p.hearts))+'🤍'.repeat(Math.max(0,START_HEARTS-p.hearts)):'💀';
+function startTick(){clearInterval(tickIv);const step=()=>{const el=$('#pTm');if(!el||!S||S.phase!='playing'){clearInterval(tickIv);return}const tot=S.left||1;const left=Math.max(0,turnEnd-performance.now());
+ el.querySelector('b').style.transform=`scaleX(${left/tot})`;el.classList.toggle('low',left<Math.min(4000,tot*0.35));const s=$('#pSecsLeft');if(s)s.textContent=Math.ceil(left/1000)+' sek. tilbage'};step();tickIv=setInterval(step,100)}
 function render(){if(!room)return;const P=S;playing(!!P&&(P.phase=='playing'||P.phase=='pop'));
+ if(P&&P.phase=='playing'){const k=P.round+':'+P.tn;if(k!=turnKey){turnKey=k;turnEnd=performance.now()+(P.left||20000)}}
  const key=P?P.phase+':'+P.round+':'+(P.used?P.used.length:0):'';if(key!=lastPhaseKey){if(P&&P.phase=='pop')boost(0);else if(P&&P.phase=='playing'&&P.used&&P.used.length)boost(P.used[0].pts>=85?60:30);lastPhaseKey=key}
  if(!P){card.innerHTML=`<div class="kicker"><span>Guldkorn Party</span><span>Rum ${esc(room)}</span></div><h2 class="q">Venter på værten …</h2><p class="hint">Hvis der ikke sker noget, findes rummet måske ikke. Tjek koden.</p><div class="spacer"></div><button class="btn" id="pLv">Forlad rummet</button>`;$('#pLv').onclick=()=>{leave();open()};return}
  if(P.phase=='closed'){card.innerHTML=`<div class="kicker"><span>Guldkorn Party</span><span></span></div><h2 class="q">${P.gone?'Værten forlod spillet':'Værten har lukket rummet'}</h2><div class="spacer"></div><button class="btn go" id="pLv">Til Party</button>`;$('#pLv').onclick=()=>{leave();open()};return}
@@ -743,13 +749,14 @@ function render(){if(!room)return;const P=S;playing(!!P&&(P.phase=='playing'||P.
   <p class="hint" style="margin:0">Del koden eller linket med dine venner:</p><div class="pty-code" aria-label="Rumkode">${esc(room)}</div>
   <div class="row"><button class="btn" id="pShare">Del link</button></div>
   <ul class="pty-players">${P.players.map(p=>`<li><span>${esc(p.name)}${p.id==P.host?'<span class="pty-tag">vært</span>':''}${p.id==myId?' (dig)':''}</span><span>${START_HEARTS>0?'❤️'.repeat(START_HEARTS):''}</span></li>`).join('')}</ul>
-  ${isHost?`<label class="plab">Spørgsmål<select class="inp" id="pSet"><option value="mix"${P.set=='mix'?' selected':''}>Blandet (øvespørgsmål + tidligere dage)</option><option value="bh"${P.set=='bh'?' selected':''}>Kun Bornholm</option></select></label>
+  ${isHost?`<label class="plab">Tid pr. tur<select class="inp" id="pSecs">${[10,20,30].map(s=>`<option value="${s}"${(P.secs||20)==s?' selected':''}>${s} sekunder</option>`).join('')}</select></label>
+   <label class="plab">Spørgsmål<select class="inp" id="pSet"><option value="mix"${P.set=='mix'?' selected':''}>Blandet (øvespørgsmål + tidligere dage)</option><option value="bh"${P.set=='bh'?' selected':''}>Kun Bornholm</option></select></label>
    ${P.set=='bh'?'<p class="hint" style="margin-top:-6px">Bornholm-spørgsmålene er også dagens spørgsmål, så I kan komme til at se svar fra kommende dage.</p>':''}
    <div class="row"><button class="btn go bigbtn" id="pGo"${n<2?' disabled':''}>${n<2?'Venter på mindst 2 spillere':'Start spillet ▸'}</button></div>`
-   :`<p class="hint">Venter på, at værten starter spillet …</p>`}
+   :`<p class="hint">Tid pr. tur: <b>${P.secs||20} sekunder</b>. Venter på, at værten starter spillet …</p>`}
   <div class="spacer"></div><button class="btn" id="pLv">Forlad rummet</button>`;
   $('#pShare').onclick=async e=>{const b=e.currentTarget;const txt=`Spil Guldkorn Party med mig! Kode: ${room}\n${link}`;try{if(navigator.share){await navigator.share({text:txt});return}await navigator.clipboard.writeText(txt);b.textContent='Link kopieret!'}catch(_){b.textContent='Kode: '+room}};
-  if(isHost){$('#pSet').onchange=e=>{S.set=e.target.value;broadcast()};$('#pGo').onclick=hostStart}
+  if(isHost){$('#pSecs').onchange=e=>{S.secs=+e.target.value;broadcast()};$('#pSet').onchange=e=>{S.set=e.target.value;broadcast()};$('#pGo').onclick=hostStart}
   $('#pLv').onclick=()=>{if(isHost&&T)T.send('closed',{});leave();open()};return}
  const q=Q[P.qi]||{q:''};const meP=P.players.find(p=>p.id==myId);const turnP=P.players.find(p=>p.id==P.turn);const mine=P.phase=='playing'&&P.turn==myId;
  const plist=`<ul class="pty-players">${P.players.map(p=>`<li class="${p.id==P.turn&&P.phase=='playing'?'turn':''} ${p.alive?'':'out'}"><span>${p.id==P.turn&&P.phase=='playing'?'💣 ':''}${esc(p.name)}${p.id==myId?' (dig)':''}</span><span class="hearts" aria-label="${p.alive?p.hearts+' hjerter':'ude'}">${hearts(p)}</span></li>`).join('')}</ul>`;
@@ -757,16 +764,18 @@ function render(){if(!room)return;const P=S;playing(!!P&&(P.phase=='playing'||P.
  if(P.phase=='playing'){const prev=$('#pIn')&&mine?$('#pIn').value:'';
   card.innerHTML=`<div class="kicker"><span>Runde ${P.round}</span><span>Rum ${esc(room)}</span></div>
   <h2 class="q">${esc(q.q)}</h2>
-  <div class="pty-bomb${mine?' mine':''}"><span class="b" aria-hidden="true">💣</span><span class="who">${mine?'Din tur – skynd dig!':esc(turnP?turnP.name:'')+' har bomben'}</span></div>
+  <div class="pty-bomb${mine?' mine':''}"><span class="b" aria-hidden="true">💣</span><span class="who">${mine?'Din tur – skynd dig!':esc(turnP?turnP.name:'')+' har bomben'}<br><span class="pty-secs" id="pSecsLeft"></span></span></div>
+  <div class="timer" id="pTm"><b></b></div>
   ${mine?`<form class="row nowrap" id="pF" autocomplete="off"><input class="inp" id="pIn" placeholder="Skriv et svar…" maxlength="70" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="btn go" type="submit">Send</button></form><p class="msg" id="pAMsg" role="alert"></p>`:(meP&&!meP.alive?'<p class="hint">Du er ude – men du kan stadig følge med.</p>':'')}
   ${meP&&meP.alive?`<div><p class="hint" style="margin:0 0 4px">Mod ekstra hjerte: ${Math.min(meP.bonus,BONUS)}/${BONUS} point</p><div class="pty-meter"><i style="width:${Math.min(100,meP.bonus/BONUS*100)}%"></i></div></div>`:''}
   ${plist}${used}${P.feed&&P.feed.length?`<ul class="pty-feed">${P.feed.slice(0,4).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}<div class="spacer"></div><button class="lnk" id="pQuit" style="align-self:center">Forlad spillet</button>`;
   $('#pQuit').onclick=()=>{if(isHost&&T)T.send('closed',{});leave();open()};
+  startTick();
   if(mine){const i=$('#pIn');i.value=prev;i.focus({preventScroll:true});$('#pF').onsubmit=e=>{e.preventDefault();const v=i.value.trim();if(!v)return;$('#pAMsg').textContent='';if(isHost)hostAnswer(myId,v);else T.send('answer',{id:myId,text:v});i.value=''};i.oninput=()=>{i.classList.remove('bad');$('#pAMsg').textContent=''};if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}
   return}
  if(P.phase=='pop'){const b=P.boom||{};const meBoom=b.id==myId;
   card.innerHTML=`<div class="kicker"><span>Runde ${P.round}</span><span>Rum ${esc(room)}</span></div>
-  <div class="pty-boom">💥 BOOM!</div><h2 class="q" style="text-align:center">${meBoom?'Bomben sprang hos dig!':'Bomben sprang hos '+esc(b.name||'')}</h2>
+  <div class="pty-boom">💥 BOOM!</div><h2 class="q" style="text-align:center">${meBoom?'Tiden løb ud – bomben sprang hos dig!':'Tiden løb ud for '+esc(b.name||'')}</h2>
   <p class="qsmall" style="text-align:center">${esc(q.q)}</p>
   <div class="rc"><div class="rc-row gold"><span class="lab">🟨 Guldkornet</span><span>${esc(b.gold||'')}${b.gu?' (blev fundet!)':''}</span></div>${b.miss&&b.miss.length?`<div class="rc-row"><span class="lab">Ingen sagde</span><span>${b.miss.map(esc).join(' · ')}</span></div>`:''}</div>
   ${plist}<p class="hint" style="text-align:center">Næste runde starter om et øjeblik …</p>`;
