@@ -20,6 +20,14 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--t50);outline-offset:2px}
 [hidden]{display:none!important}
+.kornbtn b{font-weight:800}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mode{all:unset;cursor:pointer;display:grid;gap:3px;padding:12px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--line);min-height:64px;box-sizing:border-box}
+.mode b{font:700 17px Fredoka,sans-serif}.mode span{font-size:13px;color:var(--mute);line-height:1.3}
+.mode:hover{border-color:var(--ink)}.mode:focus-visible{outline:3px solid var(--sun)}
+.m-party{background:linear-gradient(135deg,#fff1c2,#ffd78a);border-color:#f0b43c}.m-party span{color:#6b4a00}
+.m-rush{background:light-dark(#fff4d6,#3a2f10)}.m-hl{background:light-dark(#e3f0ff,#13263d)}
+@media(max-width:420px){.modes{grid-template-columns:minmax(0,1fr)}}
 .partybtn{background:linear-gradient(135deg,#ffc93c,#ff8a00);color:#2a1a00;border:0;font-weight:800;min-height:52px}.plab{display:grid;gap:4px;font-weight:800;font-size:14px}
 .logobtn{all:unset;cursor:pointer}.logobtn:focus-visible{outline:3px solid var(--sun);border-radius:8px}
 .homebtn{font-weight:800;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink);white-space:nowrap}.homebtn:hover{border-color:var(--ink)}
@@ -107,7 +115,7 @@ header.top{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:w
 @media(max-width:780px){.wrap{grid-template-columns:minmax(0,1fr)}.sky{order:-1;position:relative;top:0;height:320px!important;min-height:0!important}header.top{order:-2}}
 </style>
 <div class="wrap">
-<header class="top"><h1 class="logo"><button class="logobtn" id="logoBtn" aria-label="Til forsiden">Guld<span>korn</span></button></h1><div class="tag">Find guldkornet – det svar, ingen andre tænker på</div><button class="homebtn" id="homeBtn" hidden>🏠 Forside</button><div class="date" id="dateChip"></div><div class="acct" id="acct" hidden></div></header>
+<header class="top"><h1 class="logo"><button class="logobtn" id="logoBtn" aria-label="Til forsiden">Guld<span>korn</span></button></h1><div class="tag">Find guldkornet – det svar, ingen andre tænker på</div><button class="homebtn" id="homeBtn" hidden>🏠 Forside</button><button class="homebtn kornbtn" id="kornBtn" title="Dine korn og Pips butik">🌾 <b id="kornN">0</b></button><div class="date" id="dateChip"></div><div class="acct" id="acct" hidden></div></header>
 
 <style>
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,30px);box-shadow:0 10px 30px rgba(20,60,100,.08);display:flex;flex-direction:column;gap:16px;min-height:600px}
@@ -451,7 +459,7 @@ function boost(p){const sky=$('#sky'),fx=$('#fx'),pip=$('#pip'),hud=document.que
  if(p<=0){sky.classList.add('shake');setTimeout(()=>sky.classList.remove('shake'),600);return}
  pip.classList.add('climb');sky.classList.add('boost');if(p>=60)sky.classList.add('b2');hud.classList.add('pop');
  setTimeout(()=>sky.classList.remove('boost','b2'),p>=60?1700:1200);
- const n=p>=85?18:p>=30?10:6;for(let i=0;i<n;i++){const s=document.createElement('i');s.className='trail';s.style.left=(46+Math.random()*16)+'%';s.style.top=(62+Math.random()*10)+'%';s.style.setProperty('--dx',(Math.random()*80-40)+'px');s.style.animationDelay=(Math.random()*.5)+'s';s.style.background=p>=85?(Math.random()<.5?'#ffc93c':'#fff'):'#fff';fx.appendChild(s);setTimeout(()=>s.remove(),1800)}
+ const n=p>=85?18:p>=30?10:6;for(let i=0;i<n;i++){const s=document.createElement('i');s.className='trail';s.style.left=(46+Math.random()*16)+'%';s.style.top=(62+Math.random()*10)+'%';s.style.setProperty('--dx',(Math.random()*80-40)+'px');s.style.animationDelay=(Math.random()*.5)+'s';s.style.background=(window.__gkTrail&&window.__gkTrail(p))||(p>=85?(Math.random()<.5?'#ffc93c':'#fff'):'#fff');fx.appendChild(s);setTimeout(()=>s.remove(),1800)}
  if(p>=85){const C=['#d4142f','#ffc93c','#ffffff','#2b6cb0','#ff8a00'];for(let i=0;i<(p>=100?60:32);i++){const c=document.createElement('i');c.className='conf';c.style.left=Math.random()*100+'%';c.style.background=C[i%C.length];c.style.setProperty('--r',(Math.random()*720-360)+'deg');c.style.setProperty('--dx',(Math.random()*60-30)+'px');c.style.animationDuration=(1.6+Math.random()*1.2)+'s';c.style.animationDelay=(Math.random()*.4)+'s';fx.appendChild(c);setTimeout(()=>c.remove(),3400)}}
  if(p>=100){sky.classList.add('flash');setTimeout(()=>sky.classList.remove('flash'),1400)}}
 function showRecord(){const b=store.get(bestKey())||0;$('#altBest').textContent=b?'Rekord: '+fmtM(b):'';const r=$('#rec');if(b){r.hidden=false;r.style.bottom=Math.min(100,b/TOPM*100)+'%'}}
@@ -473,7 +481,7 @@ loadExtras();
 const dayKey=ds=>'gk:'+(loggedIn()?ME.user.toLowerCase()+':':'')+ds;
 const bestKey=()=>'gk:best'+(loggedIn()?':'+ME.user.toLowerCase():'');
 function remoteLog(q,input,hit,accepted){if(!ONLINE||!G)return;api('gk_log_answer',{p_token:ME.tok||'',p_day:G.ds,p_qid:q.id,p_input:input||'',p_match:hit?hit.name:null,p_pts:hit?hit.pts:0,p_accepted:!!accepted,p_practice:!!G.practice}).catch(()=>{})}
-function setMe(tok,user){ME.tok=tok;ME.user=user;store.set('gk:tok',tok);store.set('gk:user',user);renderAcct()}
+function setMe(tok,user){ME.tok=tok;ME.user=user;store.set('gk:tok',tok);store.set('gk:user',user);renderAcct();if(window.__gkEcon)window.__gkEcon.reload()}
 function renderAcct(){const a=$('#acct');if(!ONLINE){a.hidden=true;return}a.hidden=false;
  if(ME.tok){a.innerHTML=`<span>👤 <b></b></span><button class="lnk" id="logout">Log ud</button>`;a.querySelector('b').textContent=ME.user;
   $('#logout').onclick=()=>{api('gk_logout',{p_token:ME.tok}).catch(()=>{});setMe(null,null);clearInterval(timer);G=null;intro()}}
@@ -533,6 +541,7 @@ function home(){if(window.__gkParty)window.__gkParty.leave();playing(false);clea
  <h2 class="q">${done?`Du fik ${done.total} point i dag`:'Dagens guldkorn venter'}</h2>
  ${done?`<div class="emo" aria-label="Dine resultater">${done.res.map(r=>tier(r.pts,r.timeout).e).join(' ')}</div>`:`<p class="lead">${qs.length} nye spørgsmål om Danmark. Find det svar, ingen andre tænker på – rammer du det allersjældneste, har du fundet guldkornet.</p>`}
  <div class="row">${done?'<button class="btn go" id="recapBtn">Se dagens svar og guldkorn</button>':'<button class="btn go bigbtn" id="startBtn">Start dagens spil ▸</button>'}</div>
+ <div id="streakBox"></div>
  <div class="lh">Dagens spørgsmål</div>
  ${done?`<ol class="qlist">${done.res.map(r=>{const q=Q.find(x=>x.id==r.qid);const T=tier(r.pts,r.timeout);return `<li><span>${esc(q?q.q:'')}</span><span class="chip" style="background:${T.c}">${r.pts}</span></li>`}).join('')}</ol>`
   :`<ol class="qlist locked">${qs.map((_,i)=>`<li><span>Spørgsmål ${i+1}</span><span aria-hidden="true">🔒</span></li>`).join('')}</ol><p class="hint" style="margin-top:-8px">Spørgsmålene vises, når du starter – så alle har lige vilkår.</p>`}
@@ -540,17 +549,18 @@ function home(){if(window.__gkParty)window.__gkParty.leave();playing(false);clea
  <div class="stats3"><div><b>${best?fmtM(best):'–'}</b>din rekord</div><div><b>${st}</b>${st==1?'dag':'dage'} i træk</div><div><b>${Q.filter(q=>!q.o).length}</b>dagens-spørgsmål i puljen</div></div>
  <details class="how"><summary>Sådan spiller du</summary><p>Du får 3–5 spørgsmål. Skriv ét rigtigt svar til hvert – du har ${PER} sekunder, og forkerte svar bliver afvist, så du kan prøve igen. Jo sjældnere dit svar er, jo flere point. Mågen Pip flyver 1 meter op for hvert point – forbi Rundetårn, Himmelbjerget og Storebæltsbroen.</p>
  <ul class="rules">${[100,85,60,30,15,10,0].map(p=>`<li><i style="background:${TIERS[p].c}">${p}</i><b>${p==100?'Guldkornet':TIERS[p].n}</b>&nbsp;– ${TIERS[p].d}</li>`).join('')}</ul></details>
- <button class="btn partybtn" id="partyBtn">🎉 Guldkorn Party – spil mod vennerne</button>
- <div class="spacer"></div>${pastPool().length?'<button class="btn" id="pr">Øvespil</button><p class="hint" style="text-align:center;margin-top:-6px">Øvespørgsmål og spørgsmål fra tidligere dage – aldrig dagens eller kommende dages.</p>':'<button class="btn" id="pr" disabled>Øvespil åbner i morgen</button><p class="hint" style="text-align:center;margin-top:-6px">Man kan øve sig på de spørgsmål, der allerede har været brugt.</p>'}`;
+ <div class="lh">Flere spil</div>
+ <div class="modes" id="modes"><button class="mode m-party" id="partyBtn"><b>🎉 Party</b><span>Send bomben videre – spil mod vennerne</span></button><button class="mode m-rush" id="rushBtn"><b>⚡ Guldfeber</b><span>60 sekunder – find så mange svar du kan</span></button><button class="mode m-hl" id="hlBtn"><b>▲▼ Op eller ned</b><span>Flere eller færre indbyggere? Bornholm mod Danmark</span></button><button class="mode m-pr" id="pr"><b>📝 Øvespil</b><span>Øvespørgsmål og tidligere dages spørgsmål</span></button></div>
+ <div id="leagueBox"></div>`;
  if($('#startBtn'))$('#startBtn').onclick=()=>start(qs,ds,false);
  if($('#recapBtn'))$('#recapBtn').onclick=()=>recap(done,false);
- loadLB(ds,$('#lbbox'),done?done.total:null);$('#pr').onclick=practice;$('#partyBtn').onclick=()=>window.__gkParty&&window.__gkParty.open()}
+ loadLB(ds,$('#lbbox'),done?done.total:null);$('#pr').onclick=practice;$('#partyBtn').onclick=()=>window.__gkParty&&window.__gkParty.open();$('#rushBtn').onclick=()=>window.__gkModes&&window.__gkModes.rush();$('#hlBtn').onclick=()=>window.__gkModes&&window.__gkModes.hl();if(window.__gkEcon)window.__gkEcon.homeHook(done)}
 /* Øvespil bruger øvespørgsmål (o:1) og spørgsmål fra tidligere dage – aldrig dagens eller kommende dages */
 function pastPool(){const s0=dayNum(START),d0=dayNum(today()),todays=new Set(daySet(today())),seen=new Set();
  for(let x=s0;x<d0;x++){const t=new Date(x*864e5);daySet(t.getUTCFullYear()+'-'+pad(t.getUTCMonth()+1)+'-'+pad(t.getUTCDate())).forEach(i=>{if(!todays.has(i))seen.add(i)})}
  Q.forEach((q,i)=>{if(q.o&&!todays.has(i))seen.add(i)});return [...seen]}
 function practice(){const pool=pastPool();if(!pool.length)return;start(shuffled(pool,Date.now()%1e9).slice(0,4),today(),true)}
-function streak(){const f=x=>{const t=new Date(x*864e5);return t.getUTCFullYear()+'-'+pad(t.getUTCMonth()+1)+'-'+pad(t.getUTCDate())};let d=dayNum(today()),n=0;if(!store.get(dayKey(f(d))))d--;while(n<999&&store.get(dayKey(f(d)))){n++;d--}return n}
+function streak(){const f=x=>{const t=new Date(x*864e5);return t.getUTCFullYear()+'-'+pad(t.getUTCMonth()+1)+'-'+pad(t.getUTCDate())};const fr=(window.__gkFrozen&&window.__gkFrozen())||[];const pl=ds=>!!store.get(dayKey(ds))||fr.includes(ds);let d=dayNum(today()),n=0;if(!pl(f(d)))d--;while(n<999&&pl(f(d))){n++;d--}return n}
 function start(qs,ds,practice){G={qs,ds,practice,i:0,res:[],total:0};dayMax=qs.length*100*MPP;curAlt=0;setAlt(0);playing(true);ask()}
 function ask(){const q=Q[G.qs[G.i]];let tries=0;
  card.innerHTML=`<div class="kicker"><span>Spørgsmål ${G.i+1} af ${G.qs.length}${G.practice?' · øvespil':''}</span>${dots()}</div>
@@ -582,7 +592,7 @@ function countUp(el,to,ms){const t0=performance.now();(function s(t){const k=Mat
 function finish(){const out={ds:G.ds,res:G.res,total:G.total,practice:G.practice,n:G.qs.length};
  if(!G.practice){store.set(dayKey(G.ds),out);const best=store.get(bestKey())||0;if(G.total*MPP>best)store.set(bestKey(),G.total*MPP);if(loggedIn())savePending=api('gk_save_result',{p_token:ME.tok,p_day:G.ds,p_total:G.total,p_n:G.qs.length}).catch(()=>{})}
  showRecord();recap(out,true)}
-function shareText(o){return `Guldkorn – ${dk(o.ds)}\n${o.res.map(r=>tier(r.pts,r.timeout).e).join('')}  ${o.total} point\nPip fløj ${fmtM(o.total*MPP)} op`}
+function shareText(o){const st=streak();return `Guldkorn – ${dk(o.ds)}\n${o.res.map(r=>tier(r.pts,r.timeout).e).join('')}  ${o.total} point\nPip fløj ${fmtM(o.total*MPP)} op${st>1?`\n🔥 ${st} dage i træk`:''}\n${location.origin+location.pathname}`}
 function recap(o,fresh){playing(false);dayMax=(o.n||o.res.length)*100*MPP;if(!fresh){curAlt=0;setAlt(o.total*MPP)}showRecord();
  card.innerHTML=`<div class="kicker"><span>${o.practice?'Øvespil færdigt':'Gennemgang af dagens spil'}</span><span>${o.practice?'':'Nye spørgsmål om '+untilMidnight()}</span></div>
  <div class="big"><span class="pts">${o.total}</span><span class="yours">af ${o.res.length*100} mulige point · Pip nåede ${fmtM(o.total*MPP)}</span></div>
@@ -593,15 +603,17 @@ function recap(o,fresh){playing(false);dayMax=(o.n||o.res.length)*100*MPP;if(!fr
   <div class="rc-row"><span class="lab">Andre sjældne</span><span>${rare.map(e=>`<span${me(e.name)}>${esc(e.name)}</span>`).join(' · ')}</span></div>
   <div class="rc-row"><span class="lab">Det sagde de fleste</span><span>${common.map(e=>`<span${me(e.name)}>${esc(e.name)}</span>`).join(' · ')}</span></div></section>`}).join('')}</div>
  ${ONLINE&&!o.practice?'<div class="lbbox" id="lbbox"></div>':''}
- ${o.practice?'':`<div class="lh">Del med vennerne</div><pre class="share" id="shareTxt">${esc(shareText(o))}</pre>`}
+ <div id="econBox"></div>
+ ${o.practice?'':`<div class="lh">Del med vennerne</div><div class="row"><button class="btn go" id="shareImg">📸 Del billede</button></div><pre class="share" id="shareTxt">${esc(shareText(o))}</pre>`}
  <div class="spacer"></div><div class="row">${o.practice?'<button class="btn" id="pr">Nyt øvespil</button>':'<button class="btn" id="cp">Kopiér resultat</button>'}<button class="btn go" id="hm">Til forsiden</button></div>`;
  if($('#cp'))$('#cp').onclick=async()=>{try{if(navigator.share&&mobile()){await navigator.share({text:shareText(o)});return}await navigator.clipboard.writeText(shareText(o));$('#cp').textContent='Kopieret!'}catch(e){const rr=document.createRange();rr.selectNodeContents($('#shareTxt'));const s=getSelection();s.removeAllRanges();s.addRange(rr);$('#cp').textContent='Markeret – kopiér teksten'}};
  if($('#pr'))$('#pr').onclick=practice;
- $('#hm').onclick=home;loadLB(o.ds,$('#lbbox'),o.total);
+ $('#hm').onclick=home;loadLB(o.ds,$('#lbbox'),o.total);if(window.__gkEcon)window.__gkEcon.recapHook(o,fresh);
  if(mobile())window.scrollTo({top:0,behavior:'smooth'})}
 
-$('#homeBtn').onclick=home;$('#logoBtn').onclick=()=>{if(!document.body.classList.contains('playing'))home()};
-window.__GK={Q,TIERS,judge,daySet,dk,today,dayNum,pad,norm,store,esc,$,api,ONLINE,loadExtras,ME,shuffled,playing,home,pastPool,boost};renderAcct();checkMe();
+$('#homeBtn').onclick=home;$('#kornBtn').onclick=()=>window.__gkEcon&&window.__gkEcon.shop();$('#logoBtn').onclick=()=>{if(!document.body.classList.contains('playing'))home()};
+function setDayMax(v){dayMax=v}
+window.__GK={Q,TIERS,judge,daySet,dk,today,dayNum,pad,norm,store,esc,$,api,ONLINE,loadExtras,ME,shuffled,playing,home,pastPool,boost,PIPSVG,setAlt,setDayMax,dayKey,loggedIn,streak,tier,fmtM,MPP,countUp,shareText,mobile,START};renderAcct();checkMe();
 drawSky();showRecord();intro();
 }
 </script>
@@ -636,7 +648,7 @@ const LOCAL=location.search.includes('partylocal');
 const canParty=()=>LOCAL||(typeof GK_SUPABASE_URL!=='undefined'&&GK_SUPABASE_URL&&GK_SUPABASE_KEY);
 const FAST=LOCAL&&location.search.includes('fast');/* kun til test */
 const START_HEARTS=2,MAX_HEARTS=3,BONUS=150,POP_WAIT=FAST?1500:5200;
-let turnEnd=0,turnKey='',tickIv=null;
+let turnEnd=0,turnKey='',tickIv=null,winV='';
 let T=null,room=null,me={name:''},isHost=false,S=null,peers=[],hostTimer=null,popTimer=null,lastV=-1,qpool=[];
 
 /* ---------- forbindelse: Supabase Realtime (eller lokal testforbindelse) ---------- */
@@ -786,11 +798,319 @@ function render(){if(!room)return;const P=S;playing(!!P&&(P.phase=='playing'||P.
   <div class="pty-boom">🏆</div><h2 class="q" style="text-align:center">${win?(win==me.name&&meP&&meP.alive?'Du vandt!':esc(win)+' vandt!'):'Ingen vinder'}</h2>
   <ol class="qlist">${(P.rank||[]).map(n=>`<li><span>${esc(n)}</span><span></span></li>`).join('')}</ol>
   <div class="spacer"></div><div class="row">${isHost?'<button class="btn go" id="pAgain">Spil igen</button>':'<p class="hint">Værten kan starte et nyt spil.</p>'}<button class="btn" id="pLv">Forlad rummet</button></div>`;
+  if(win&&meP&&meP.alive&&window.__gkEcon&&winV!==P.v+':'+P.round){winV=P.v+':'+P.round;window.__gkEcon.partyWin()}
   if(isHost)$('#pAgain').onclick=()=>{S.phase='lobby';S.players=peers.map(x=>({id:x.id,name:String(x.name||'?').slice(0,16)}));broadcast()};
   $('#pLv').onclick=()=>{if(isHost&&T)T.send('closed',{});leave();open()}}}
 
 window.__gkParty={open,leave};addEventListener('pagehide',()=>{if(T){if(isHost)try{T.send('closed',{})}catch(e){}try{T.leave()}catch(e){}}});
 const m=location.hash.match(/^#party=([A-Za-z]{4})$/);if(m)setTimeout(()=>open(m[1].toUpperCase()),50);
+}
+</script>
+
+<style>
+.streak{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:linear-gradient(135deg,light-dark(#fff3e0,#3a2510),light-dark(#ffe0c2,#4a2a0c));border-radius:16px;padding:12px 14px}
+.streak .fl{font-size:38px;line-height:1}.streak.cold .fl{filter:grayscale(1);opacity:.5}
+.streak b{display:block;font:700 20px Fredoka,sans-serif}.streak span{font-size:14px;color:var(--mute)}
+.streak small{display:block;font-size:12px;color:var(--mute);margin-top:3px}
+.sbar{height:7px;border-radius:9px;background:rgba(0,0,0,.1);overflow:hidden;margin-top:6px}.sbar i{display:block;height:100%;background:linear-gradient(90deg,#ff8a00,#d4142f);border-radius:9px}
+.frz{font-size:15px;font-weight:800;background:var(--card);border-radius:10px;padding:4px 8px}
+.badgerow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:22px}.badgerow .lnk{font-size:14px;margin-left:4px}
+.econ{display:grid;gap:6px;background:light-dark(#fff8e1,#2f2810);border:1px solid #f0c75a;border-radius:14px;padding:12px 14px}
+.econ b.k{font:700 24px Fredoka,sans-serif}.econ ul{margin:0;padding-left:18px;font-size:14px;color:var(--mute)}
+.newbadge{display:flex;gap:10px;align-items:center;font-weight:800}.newbadge .ic{font-size:30px}
+.shopTop{display:flex;gap:14px;align-items:center}.shopTop svg{width:120px;height:90px;flex:none;background:linear-gradient(#bfe3ff,#e8f6ff);border-radius:14px}
+.shopTop b{font:700 30px Fredoka,sans-serif}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.item{display:grid;gap:6px;padding:10px;border-radius:14px;background:var(--soft);border:2px solid transparent;text-align:center}
+.item.on{border-color:#e0a800;background:light-dark(#fff6d6,#3a3010)}
+.item .ic{font-size:30px;line-height:1.1;height:34px;display:flex;align-items:center;justify-content:center}
+.item .sw{width:34px;height:34px;border-radius:50%;margin:0 auto;border:2px solid #22313f}
+.item b{font-size:14px}.item small{font-size:12px;color:var(--mute)}
+.item .btn{min-height:36px;padding:0 10px;font-size:14px}
+.tabs2{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:4px;align-self:flex-start}.tabs2 button{border:0;background:none;border-radius:9px;padding:8px 14px;font-weight:800;color:var(--mute)}.tabs2 button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bdg{display:grid;gap:3px;padding:10px;border-radius:14px;background:var(--soft);text-align:center}.bdg .ic{font-size:32px}.bdg.off{opacity:.45;filter:grayscale(1)}.bdg b{font-size:14px}.bdg small{font-size:12px;color:var(--mute)}
+.lg{background:var(--soft);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+.lg h3{margin:0;font:700 18px Fredoka,sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.lg .code{font:800 13px monospace;letter-spacing:2px;background:var(--card);border-radius:8px;padding:2px 8px}
+.lg table{width:100%;border-collapse:collapse;font-size:14px}.lg th,.lg td{padding:5px 4px;text-align:left;border-bottom:1px solid var(--line)}.lg th{color:var(--mute);font-size:12px}.lg td.n,.lg th.n{text-align:right;font-variant-numeric:tabular-nums}.lg tr.me td{font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{font-size:13px;font-weight:700;color:#fff;border-radius:8px;padding:3px 8px;animation:tierIn .35s both}
+.rushHead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.rushHead b{font:700 40px Fredoka,sans-serif}
+.hlc{border-radius:16px;padding:14px 16px;background:var(--soft);display:grid;gap:4px;text-align:center}
+.hlc .nm{font:700 26px/1.15 Fredoka,sans-serif}.hlc .val{font:700 34px Fredoka,sans-serif;font-variant-numeric:tabular-nums}.hlc .unit{font-size:14px;color:var(--mute)}
+.hlc.b{background:light-dark(#eef6ff,#14263a)}.hlc.ok{background:light-dark(#e6f7e9,#123a1c)}.hlc.no{background:light-dark(#fde8e8,#3d1414)}
+.hlbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hlbtns .btn{min-height:56px;font-size:18px}
+.decks{display:grid;gap:8px}.deck{all:unset;cursor:pointer;padding:12px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}.deck:hover{border-color:var(--ink)}.deck b{font:700 17px Fredoka,sans-serif}.deck small{color:var(--mute)}
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(10,20,30,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet .in{background:var(--card);border-radius:18px;padding:16px;max-width:420px;width:100%;display:grid;gap:10px;max-height:94vh;overflow:auto}.sheet img{width:100%;border-radius:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--card);padding:10px 16px;border-radius:12px;font-weight:800;animation:tierIn .3s}
+</style>
+<script>
+{
+const G=window.__GK;const {Q,TIERS,judge,norm,store,esc,$,api,ONLINE,ME,shuffled,playing,home,pastPool,boost,PIPSVG,setAlt,setDayMax,dayKey,loggedIn,streak,tier,fmtM,dk,today,dayNum,pad,countUp,shareText,mobile}=G;
+const card=$('#card');
+/* Rigtige tal fra Danmarks Statistik: BY1 (indbyggere 1. jan. 2026) og ARE207 (areal 2026) */
+const HL={by:[["Søvang",1816,0],["Dragør",12293,0],["Hedehusene",17953,0],["Taastrup",38328,0],["Farum",20558,0],["Værløse",13197,0],["Blovstrød",3019,0],["Lynge",4425,0],["Lillerød",16894,0],["Humlebæk",9802,0],["Nivå",8816,0],["Fredensborg",8941,0],["Hellebæk",5765,0],["Skævinge",2964,0],["Nødebo",2057,0],["Ganløse",2872,0],["Veksø",1786,0],["Ølstykke-Stenløse",23904,0],["Skibby",3217,0],["Slangerup",6953,0],["Græse Bakkeby",2273,0],["Jægerspris",4131,0],["Frederikssund",17639,0],["Tune",5681,0],["Vemmedrup",1657,0],["Borup",5063,0],["Bjæverskov",3279,0],["Køge",38840,0],["Frederiksværk",12884,0],["Liseleje",2390,0],["Ølsted",1946,0],["Hundested",8609,0],["Gundsømagle",2877,0],["Ågerup",1764,0],["Svogerslev",4316,0],["Roskilde",53897,0],["Jyllinge",10920,0],["Gadstrup",2019,0],["Vindinge",3219,0],["Viby",5227,0],["Solrød Strand",17964,0],["Annisse Nord",1621,0],["Ramløse",1551,0],["Helsinge",9853,0],["Græsted",3596,0],["Gilleleje",6598,0],["Vig",1720,0],["Fårevejle Stationsby",1796,0],["Hørve",2405,0],["Nykøbing S",5034,0],["Asnæs",3048,0],["Regstrup",1650,0],["Gislinge",1576,0],["Jyderup",4207,0],["Svinninge",2891,0],["Mørkøv",1899,0],["Holbæk",31112,0],["Tølløse",4028,0],["Vipperød",2803,0],["Karise",2431,0],["Faxe Ladeplads",2496,0],["Haslev",12894,0],["Dalby",2506,0],["Faxe",4204,0],["Rønnede",2969,0],["Kalundborg",16466,0],["Gørlev",2405,0],["Svebølle",2243,0],["Høng",4299,0],["Ubby",1894,0],["Ringsted",23866,0],["Forlev",2555,0],["Korsør",14290,0],["Skælskør",6334,0],["Slagelse",36140,0],["Rødvig",1828,0],["Hårlev",2957,0],["Strøby Egede",5103,0],["Store Heddinge",3690,0],["Dianalund",4132,0],["Ruds Vedby",1661,0],["Stenlille",2074,0],["Sorø",8415,0],["Gevninge",1636,0],["Lejre",3429,0],["Kirke Såby",1651,0],["Kirke Hyllinge",2354,0],["Kirke Hvalsø",4995,0],["Osted",2349,0],["Rødby",1927,0],["Nakskov",11969,0],["Maribo",5783,0],["Glumsø",2269,0],["Fensmark",5203,0],["Næstved",45522,0],["Mogenstrup",2090,0],["Karrebæksminde",1775,0],["Fuglebjerg",2321,0],["Tappernøje",1686,0],["Nykøbing F",16656,0],["Sundby",3236,0],["Nørre Alslev",2324,0],["Sakskøbing",4580,0],["Stubbekøbing",2204,0],["Nordbyen",1999,0],["Stensved",1504,0],["Vordingborg",11850,0],["Stege",3811,0],["Præstø",4028,0],["Nyråd",2563,0],["Ørslev",2023,0],["Allinge-Sandvig",1448,1],["Hasle",1627,1],["Svaneke",1074,1],["Årsdale",264,1],["Aakirkeby",2109,1],["Pedersker",204,1],["Snogebæk",676,1],["Nexø",3645,1],["Tejn",753,1],["Østerlars",262,1],["Østermarie",448,1],["Lobbæk",305,1],["Nyker",674,1],["Vestermarie",224,1],["Klemensker",607,1],["Rønne",13589,1],["Muleby",472,1],["Nylars",204,1],["Gudhjem",725,1],["Middelfart",16958,0],["Nørre Aaby",3129,0],["Strib",5285,0],["Glamsbjerg",3308,0],["Assens",5817,0],["Tommerup Stationsby",2518,0],["Tommerup",1573,0],["Haarby",2532,0],["Aarup",3254,0],["Vissenbjerg",3265,0],["Faaborg",6822,0],["Ringe",6852,0],["Ryslinge",2009,0],["Nørre Lyndelse",2340,0],["Årslev",4427,0],["Kværndrup",1673,0],["Munkebo",5538,0],["Kerteminde",6150,0],["Langeskov",4458,0],["Ørbæk",1747,0],["Nyborg",17930,0],["Ullerslev",2735,0],["Næsbyhoved-Broby",1527,0],["Bellinge",5881,0],["Sankt Klemens",3258,0],["Odense",187558,0],["Fraugde",2004,0],["Over Holluf",1502,0],["Stenstrup",1748,0],["Rantzausminde",2227,0],["Ollerup",1582,0],["Svendborg",27593,0],["Thurø By",3414,0],["Vindeby",2355,0],["Skårup",1924,0],["Søndersø",3360,0],["Morud",1972,0],["Bogense",3944,0],["Otterup",5264,0],["Rudkøbing",4449,0],["Marstal",1989,0],["Starup",2600,0],["Haderslev",22320,0],["Gram",2457,0],["Vojens",7387,0],["Grindsted",9789,0],["Sønder Omme",1699,0],["Nordborg",5661,0],["Broager",3202,0],["Augustenborg",3164,0],["Guderup",2406,0],["Dybbøl",2272,0],["Gråsten",4291,0],["Høruphav",2740,0],["Sønderborg",28564,0],["Toftlund",3252,0],["Løgumkloster",3458,0],["Tønder",7481,0],["Bramming",7244,0],["Gørding",1774,0],["Tjæreborg",2959,0],["Ribe",8403,0],["Esbjerg",71371,0],["Tarp",1683,0],["Nordby",2684,0],["Varde",14317,0],["Oksbøl",2885,0],["Ølgod",3714,0],["Rødding",2739,0],["Brørup",4596,0],["Holsted",3034,0],["Askov",1972,0],["Vejen",10393,0],["Jels",1959,0],["Rødekro",6182,0],["Løjt Kirkeby",2374,0],["Hjordkær",1620,0],["Aabenraa",16468,0],["Tinglev",2761,0],["Kruså",1528,0],["Padborg",4263,0],["Fredericia",41761,0],["Taulov",3593,0],["Hovedgård",2335,0],["Egebjerg",3263,0],["Hatting",2132,0],["Horsens",65037,0],["Brædstrup",3917,0],["Gedved",2475,0],["Lund",3317,0],["Østbirk",2652,0],["Kolding",63664,0],["Vester Nebel",1984,0],["Christiansfeld",3105,0],["Sønder Bjert",2324,0],["Almind",1778,0],["Lunderskov",2963,0],["Vamdrup",4943,0],["Grejs",1500,0],["Brejning",3149,0],["Børkop",6361,0],["Vejle",62153,0],["Give",5215,0],["Egtved",2408,0],["Ødsted",1533,0],["Skibet",2609,0],["Jelling",4038,0],["Bredsten",1881,0],["Aulum",3232,0],["Herning",52264,0],["Gullestrup",1914,0],["Sunds",4335,0],["Kibæk",2640,0],["Vildbjerg",4169,0],["Ulfborg",2032,0],["Holstebro",37533,0],["Vinderup",3103,0],["Lemvig",6750,0],["Thyborøn",1719,0],["Struer",9840,0],["Bremdal",1629,0],["Mørke",1738,0],["Ebeltoft",7437,0],["Ryomgård",2779,0],["Kolind",1923,0],["Rønde",3329,0],["Ugelbølle",1542,0],["Hornslet",6446,0],["Auning",3383,0],["Grenaa",13978,0],["Allingåbro",1819,0],["Hinnerup",8628,0],["Søften",3169,0],["Hadsten",8551,0],["Ulstrup",1908,0],["Hammel",7373,0],["Thorsø",1753,0],["Hov",1778,0],["Odder",13644,0],["Assentoft",3985,0],["Spentrup",2360,0],["Randers",64764,0],["Stevnstrup",2689,0],["Langå",2901,0],["Voel",1995,0],["Bryrup",1651,0],["Them",2477,0],["Virklund",3932,0],["Silkeborg",53058,0],["Ans",1927,0],["Gjern",1553,0],["Kjellerup",5295,0],["Sejs-Svejbæk",4727,0],["Gammel Rye",1568,0],["Galten",9442,0],["Låsby",2059,0],["Ry",7750,0],["Hørning",8572,0],["Skanderborg",20370,0],["Sabro",3562,0],["Mårslet",5176,0],["Hjortshøj",3579,0],["Lystrup",10116,0],["Løgten",8623,0],["Solbjerg",4832,0],["Aarhus",305227,0],["Trige",3476,0],["Elev",1972,0],["Lisbjerg",2102,0],["Harlev",4112,0],["Beder-Malling",9492,0],["Engesvang",2205,0],["Ikast",16999,0],["Bording",2455,0],["Ejstrupholm",1732,0],["Brande",7289,0],["Nørre Snede",1928,0],["Skjern",7775,0],["Hvide Sande",2762,0],["Tarm",4113,0],["Ringkøbing",9802,0],["Videbæk",4299,0],["Hedensted",13562,0],["Juelsminde",3998,0],["Tørring",2917,0],["Hornsyld",1649,0],["Nykøbing M",8866,0],["Skive",20092,0],["Højslev Stationsby",2791,0],["Hanstholm",2058,0],["Hurup",2619,0],["Thisted",13535,0],["Karup",2182,0],["Frederiks",1775,0],["Bjerringbro",7407,0],["Ørum",1511,0],["Rødkærsbro",1760,0],["Stoholm",2544,0],["Skals",1748,0],["Løgstrup",1881,0],["Viborg",44021,0],["Brønderslev",12825,0],["Hjallerup",4498,0],["Dronninglund",3769,0],["Skagen",7250,0],["Frederikshavn",22496,0],["Sæby",9012,0],["Strandby",2266,0],["Løgstør",3929,0],["Farsø",3324,0],["Aalestrup",2755,0],["Aars",8738,0],["Støvring",9808,0],["Skørping",3087,0],["Terndrup",1669,0],["Hadsund",4902,0],["Hobro",12440,0],["Arden",2595,0],["Mariager",2651,0],["Biersted",1618,0],["Nørhalne",1539,0],["Kås",2292,0],["Pandrup",2849,0],["Fjerritslev",3300,0],["Aabybro",6773,0],["Brovst",2665,0],["Hals",2382,0],["Storvorde",3491,0],["Vodskov",4822,0],["Vester Hassing",2608,0],["Gistrup",3679,0],["Klarup",5745,0],["Vestbjerg",3091,0],["Nibe",5703,0],["Vadum",2552,0],["Frejlev",3236,0],["Aalborg",122550,0],["Gandrup",1543,0],["Nørresundby",24831,0],["Sindal",3032,0],["Løkken",1674,0],["Vrå",2662,0],["Hjørring",25794,0],["Hirtshals",5265,0],["Tårs",1825,0]],kom:[["København",671714],["Frederiksberg",106150],["Ballerup",53950],["Brøndby",40990],["Dragør",14474],["Gentofte",75106],["Gladsaxe",71185],["Glostrup",25834],["Herlev",32030],["Albertslund",29262],["Hvidovre",54228],["Høje-Taastrup",60458],["Lyngby-Taarbæk",58614],["Rødovre",45138],["Ishøj",24685],["Tårnby",44214],["Vallensbæk",18689],["Furesø",42874],["Allerød",26496],["Fredensborg",42445],["Helsingør",64244],["Hillerød",55182],["Hørsholm",25354],["Rudersdal",57912],["Egedal",46240],["Frederikssund",47450],["Greve",54120],["Køge",63962],["Halsnæs",31738],["Roskilde",92697],["Solrød",25040],["Gribskov",41787],["Odsherred",31988],["Holbæk",75009],["Faxe",38143],["Kalundborg",47954],["Ringsted",36010],["Slagelse",80959],["Stevns",23842],["Sorø",30853],["Lejre",29879],["Lolland",38533],["Næstved",85163],["Guldborgsund",59119],["Vordingborg",44831],["Bornholm",38677],["Middelfart",40625],["Assens",40369],["Faaborg-Midtfyn",52328],["Kerteminde",24299],["Nyborg",32401],["Odense",213168],["Svendborg",60027],["Nordfyns",29179],["Langeland",11841],["Ærø",5766],["Haderslev",55218],["Billund",27200],["Sønderborg",74123],["Tønder",36174],["Esbjerg",114947],["Fanø",3332],["Varde",49468],["Vejen",42641],["Aabenraa",58405],["Fredericia",52939],["Horsens",98806],["Kolding",96214],["Vejle",123250],["Herning",90546],["Holstebro",59324],["Lemvig",18596],["Struer",20122],["Syddjurs",44394],["Norddjurs",36477],["Favrskov",49773],["Odder",24310],["Randers",100564],["Silkeborg",102753],["Samsø",3617],["Skanderborg",66352],["Aarhus",378361],["Ikast-Brande",43305],["Ringkøbing-Skjern",55405],["Hedensted",48578],["Morsø",19344],["Skive",44104],["Thisted",42572],["Viborg",97874],["Brønderslev",36529],["Frederikshavn",57523],["Vesthimmerlands",35632],["Læsø",1683],["Rebild",31280],["Mariagerfjord",41541],["Jammerbugt",37998],["Aalborg",226033],["Hjørring",62979]],areal:[["København",90.9],["Frederiksberg",8.7],["Dragør",18.3],["Tårnby",66.1],["Albertslund",23.4],["Ballerup",33.9],["Brøndby",21.0],["Gentofte",25.6],["Gladsaxe",24.9],["Glostrup",13.3],["Herlev",12.1],["Hvidovre",22.9],["Høje-Taastrup",78.2],["Ishøj",26.5],["Lyngby-Taarbæk",38.8],["Rødovre",12.2],["Vallensbæk",9.5],["Allerød",67.4],["Egedal",125.8],["Fredensborg",112.1],["Frederikssund",248.5],["Furesø",56.8],["Gribskov",279.5],["Halsnæs",122.0],["Helsingør",118.9],["Hillerød",213.5],["Hørsholm",31.3],["Rudersdal",73.4],["Bornholm",588.6],["Greve",60.4],["Køge",257.5],["Lejre",239.0],["Roskilde",211.8],["Solrød",40.1],["Faxe",404.9],["Guldborgsund",900.6],["Holbæk",577.3],["Kalundborg",575.6],["Lolland",886.7],["Næstved",676.8],["Odsherred",354.2],["Ringsted",294.7],["Slagelse",568.5],["Sorø",308.5],["Stevns",250.1],["Vordingborg",620.3],["Assens",511.6],["Faaborg-Midtfyn",633.6],["Kerteminde",206.3],["Langeland",290.7],["Middelfart",298.9],["Nordfyns",452.3],["Nyborg",276.8],["Odense",305.6],["Svendborg",415.4],["Ærø",90.1],["Billund",540.2],["Esbjerg",795.6],["Fanø",61.1],["Fredericia",133.8],["Haderslev",816.8],["Kolding",604.4],["Sønderborg",496.5],["Tønder",1283.9],["Varde",1240.1],["Vejen",813.7],["Vejle",1058.7],["Aabenraa",940.7],["Favrskov",540.3],["Hedensted",551.0],["Horsens",519.7],["Norddjurs",721.0],["Odder",223.8],["Randers",747.8],["Samsø",113.6],["Silkeborg",850.9],["Skanderborg",416.9],["Syddjurs",690.2],["Aarhus",468.2],["Herning",1321.2],["Holstebro",793.1],["Ikast-Brande",733.5],["Lemvig",509.4],["Ringkøbing-Skjern",1474.5],["Skive",683.6],["Struer",246.2],["Viborg",1409.2],["Brønderslev",633.1],["Frederikshavn",652.8],["Hjørring",926.9],["Jammerbugt",864.1],["Læsø",122.2],["Mariagerfjord",718.3],["Morsø",366.3],["Rebild",621.2],["Thisted",1072.4],["Vesthimmerlands",769.7],["Aalborg",1137.7]]};
+
+/* ================= PROFIL: korn, outfit, mærker, streak ================= */
+const DEF=()=>({v:1,fresh:1,korn:50,welcome:1,owned:[],look:{hat:'',glasses:'',scarf:'',trail:''},badges:{},stats:{gold:0,cellar:0,fox:0,bh:0,rushBest:0,hlBest:{},partyWins:0,buys:0,days:0,perfect:0,maxAlt:0},frozen:[],freeze:0,claimed:[],miles:[],arc:{d:'',k:0},t:0});
+let P=DEF(),synced=true;
+const pkey=()=>'gk:prof'+(loggedIn()?':'+String(ME.user).toLowerCase():'');
+function fix(d){const p=Object.assign(DEF(),d||{});p.stats=Object.assign(DEF().stats,(d&&d.stats)||{});p.look=Object.assign(DEF().look,(d&&d.look)||{});p.arc=p.arc||{d:'',k:0};return p}
+function load(){P=fix(store.get(pkey()));if(!store.get(pkey()))store.set(pkey(),P);applyLook();updKorn();synced=!loggedIn();if(loggedIn())pull()}
+let pushT=null;
+function save(){P.t=Date.now();P.fresh=0;store.set(pkey(),P);updKorn();if(loggedIn()&&synced){clearTimeout(pushT);pushT=setTimeout(()=>api('gk_profile_set',{p_token:ME.tok,p_data:P}).catch(()=>{}),700)}}
+/* En ny/tom profil på denne enhed må aldrig overskrive kontoens profil – serverens vinder, indtil vi har hentet den */
+function pull(){api('gk_profile_get',{p_token:ME.tok}).then(r=>{if(!r||r.error){synced=true;return}const d=r.data;synced=true;
+ if(d&&(P.fresh||(d.t||0)>(P.t||0))){P=fix(d);store.set(pkey(),P);applyLook();updKorn();if($('#streakBox')&&!document.body.classList.contains('playing'))homeHook(store.get(dayKey(today())))}
+ else if(!d||(P.t||0)>(d.t||0))save()}).catch(()=>{})}
+function updKorn(){const n=$('#kornN');if(n)n.textContent=P.korn}
+function toast(msg){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+const ARC_CAP=60;/* højst 60 korn om dagen fra ekstraspillene – dagens spil skal være det vigtigste */
+function arcade(n){const d=today();if(P.arc.d!=d)P.arc={d,k:0};n=Math.max(0,Math.min(Math.round(n),ARC_CAP-P.arc.k));P.arc.k+=n;P.korn+=n;return n}
+const dstr=x=>{const t=new Date(x*864e5);return t.getUTCFullYear()+'-'+pad(t.getUTCMonth()+1)+'-'+pad(t.getUTCDate())};
+window.__gkFrozen=()=>P.frozen||[];
+
+const BADGES=[
+ ['first','🟨','Guldgraver','Find dit første guldkorn',s=>s.gold>=1,25],
+ ['gold10','🏅','Guldsmed','Find 10 guldkorn',s=>s.gold>=10,100],
+ ['s3','🔥','På stribe','Spil 3 dage i træk',(s,st)=>st>=3,30],
+ ['s7','🔥','Ugen rundt','Spil 7 dage i træk',(s,st)=>st>=7,75],
+ ['s30','👑','Stamgæst','Spil 30 dage i træk',(s,st)=>st>=30,300],
+ ['cellar25','🦉','Kælderrotte','Find 25 kælderfund (85 point)',s=>s.cellar>=25,75],
+ ['fox','🦊','Klassens ræv','Få et snu svar til 15 point',s=>s.fox>=1,15],
+ ['perfect','💯','Perfekt dag','Mindst 60 point på alle dagens spørgsmål',s=>s.perfect>=1,75],
+ ['clouds','☁️','Over skyerne','Få Pip over 320 m på én dag',s=>s.maxAlt>=320,75],
+ ['bh','🏝️','Ægte bornholmer','10 rigtige svar på Bornholm-spørgsmål',s=>s.bh>=10,50],
+ ['rush','⚡','Guldfeber','500 point i én runde Guldfeber',s=>s.rushBest>=500,50],
+ ['hl','📈','Op og op','10 rigtige i træk i Op eller ned',s=>Math.max(0,...Object.values(s.hlBest||{}))>=10,50],
+ ['party','💣','Bombeekspert','Vind et Party',s=>s.partyWins>=1,50],
+ ['shop','🛍️','Modeløve','Køb 3 ting i butikken',s=>s.buys>=3,25]];
+function checkBadges(){const st=streak(),out=[];BADGES.forEach(([id,ic,n,d,f,k])=>{if(!P.badges[id]&&f(P.stats,st)){P.badges[id]=today();P.korn+=k;out.push({ic,n,k})}});return out}
+const STREAK_MILES=[[3,30],[7,100],[14,200],[30,500],[50,750],[100,1500]];
+function claimMiles(){const st=streak(),out=[];STREAK_MILES.forEach(([d,k])=>{if(st>=d&&!P.miles.includes(d)){P.miles.push(d);P.korn+=k;out.push({d,k})}});return out}
+function checkFreeze(){const d0=dayNum(today()),y=dstr(d0-1),y2=dstr(d0-2);const pl=ds=>!!store.get(dayKey(ds))||P.frozen.includes(ds);
+ if(!pl(dstr(d0))&&!pl(y)&&pl(y2)&&P.freeze>0){P.freeze--;P.frozen.push(y);P.frozen=P.frozen.slice(-30);save();toast('🧊 Din streak-frys reddede din streak!')}}
+
+/* daglig belønning */
+function onDaily(o){if(o.practice||P.claimed.includes(o.ds))return null;
+ const res=o.res;const gold=res.filter(r=>r.pts==100).length;let korn=Math.round(o.total/5)+gold*20;
+ P.stats.gold+=gold;P.stats.cellar+=res.filter(r=>r.pts==85).length;P.stats.fox+=res.filter(r=>r.pts==15).length;
+ P.stats.bh+=res.filter(r=>r.pts>0&&/^bh|^bornholm$/.test(r.qid)).length;if(res.length&&res.every(r=>r.pts>=60))P.stats.perfect++;
+ P.stats.maxAlt=Math.max(P.stats.maxAlt,o.total);P.stats.days++;P.korn+=korn;P.claimed.push(o.ds);P.claimed=P.claimed.slice(-60);
+ const miles=claimMiles(),badges=checkBadges();save();return{korn,gold,miles,badges}}
+function econHtml(r,extra){if(!r)return '';return `<div class="econ" role="status"><div><b class="k">+${r.korn+(r.miles||[]).reduce((a,m)=>a+m.k,0)+(r.badges||[]).reduce((a,b)=>a+b.k,0)} 🌾</b> korn til Pips butik</div>
+ <ul><li>${r.korn} korn for ${extra||'dagens spil'}</li>${(r.miles||[]).map(m=>`<li>🔥 ${m.d} dage i træk: +${m.k}</li>`).join('')}${(r.badges||[]).map(b=>`<li>Mærke: +${b.k}</li>`).join('')}</ul>
+ ${(r.badges||[]).map(b=>`<div class="newbadge"><span class="ic">${b.ic}</span><span>Nyt mærke: ${esc(b.n)}</span></div>`).join('')}</div>`}
+function recapHook(o,fresh){const box=$('#econBox');let r=null;if(fresh&&!o.practice)r=onDaily(o);
+ if(box){const st=streak();box.innerHTML=(r?econHtml(r):'')+(!o.practice&&st?`<p class="hint" style="margin:6px 0 0">🔥 ${st} ${st==1?'dag':'dage'} i træk – kom igen i morgen og hold den i live.</p>`:'')}
+ const b=$('#shareImg');if(b)b.onclick=()=>shareCard(o)}
+
+/* forside */
+function homeHook(done){checkFreeze();const box=$('#streakBox');if(box){const st=streak();const nm=STREAK_MILES.find(([d])=>d>st);const prev=[0,...STREAK_MILES.map(m=>m[0])].filter(d=>d<=st).pop();
+ const nb=Object.keys(P.badges).length;
+ box.innerHTML=`<div class="streak${st?'':' cold'}"><div class="fl" aria-hidden="true">🔥</div><div><b>${st} ${st==1?'dag':'dage'} i træk</b><span>${done?'Godt gået – kom igen i morgen!':st?'Spil i dag for at holde din streak!':'Spil i dag og start en streak!'}</span>
+  ${nm?`<div class="sbar" aria-hidden="true"><i style="width:${Math.round((st-prev)/(nm[0]-prev)*100)}%"></i></div><small>${nm[0]-st} ${nm[0]-st==1?'dag':'dage'} til ${nm[0]}-dages bonus: +${nm[1]} korn</small>`:''}</div>
+  ${P.freeze?`<div class="frz" title="Streak-frys">🧊×${P.freeze}</div>`:''}</div>
+  <div class="badgerow" aria-label="Dine mærker">${BADGES.filter(b=>P.badges[b[0]]).map(b=>`<span title="${esc(b[2])}">${b[1]}</span>`).join('')}<button class="lnk" id="bdgBtn">Mærker ${nb}/${BADGES.length}</button><button class="lnk" id="shopBtn">🛍️ Pips butik</button></div>`;
+ $('#bdgBtn').onclick=()=>shop('badges');$('#shopBtn').onclick=()=>shop('shop')}
+ if(P.welcome&&synced){P.welcome=0;save();toast('🎁 Velkomstgave: 50 korn til Pips butik!')}
+ leagues()}
+
+/* ================= PIP-OUTFIT ================= */
+const SHOP=[
+ {id:'h_nisse',slot:'hat',name:'Nissehue',p:60,ic:'🎅'},{id:'h_kasket',slot:'hat',name:'Kasket',p:80,ic:'🧢'},{id:'h_fest',slot:'hat',name:'Festhat',p:100,ic:'🥳'},
+ {id:'h_cowboy',slot:'hat',name:'Cowboyhat',p:150,ic:'🤠'},{id:'h_viking',slot:'hat',name:'Vikinghjelm',p:200,ic:'⚔️'},{id:'h_top',slot:'hat',name:'Høj hat',p:250,ic:'🎩'},{id:'h_krone',slot:'hat',name:'Kongekrone',p:500,ic:'👑'},
+ {id:'g_nord',slot:'glasses',name:'Nørdebriller',p:60,ic:'🤓'},{id:'g_sol',slot:'glasses',name:'Solbriller',p:120,ic:'😎'},{id:'g_stjerne',slot:'glasses',name:'Stjernebriller',p:200,ic:'⭐'},
+ {id:'s_bla',slot:'scarf',name:'Blåt halstørklæde',p:30,c:'#2b6cb0'},{id:'s_gron',slot:'scarf',name:'Grønt halstørklæde',p:30,c:'#2f9e44'},{id:'s_sort',slot:'scarf',name:'Sort halstørklæde',p:40,c:'#2a2f36'},
+ {id:'s_pink',slot:'scarf',name:'Pink halstørklæde',p:40,c:'#e64980'},{id:'s_bh',slot:'scarf',name:'Bornholmer-halstørklæde',p:100,c:'#d4142f',stripe:'#1f8a3b'},{id:'s_guld',slot:'scarf',name:'Guld-halstørklæde',p:150,c:'#e0a800'},{id:'s_regn',slot:'scarf',name:'Regnbue-halstørklæde',p:250,c:'url(#gkRainbow)'},
+ {id:'t_hjerte',slot:'trail',name:'Lyserødt spor',p:80,ic:'💗'},{id:'t_guld',slot:'trail',name:'Guldgnister',p:120,ic:'✨'},{id:'t_regn',slot:'trail',name:'Regnbuespor',p:200,ic:'🌈'},
+ {id:'frys',slot:'item',name:'Streak-frys',p:50,ic:'🧊',d:'Redder din streak, hvis du glemmer én dag. Du kan have 2.'}];
+const S_=(d,f,extra='')=>`<path d="${d}" fill="${f}" stroke="#22313f" stroke-width="2" stroke-linejoin="round" ${extra}/>`;
+const HATS={
+ h_nisse:S_('M23 -33 L57 -33 Q 50 -60 14 -67 Q 28 -52 23 -33Z','#d4142f')+'<rect x="21" y="-38" width="38" height="8" rx="4" fill="#fff" stroke="#22313f" stroke-width="2"/><circle cx="13" cy="-67" r="5.5" fill="#fff" stroke="#22313f" stroke-width="2"/>',
+ h_kasket:S_('M23 -32 Q 24 -51 40 -51 Q 56 -51 57 -32Z','#2b6cb0')+S_('M54 -35 Q 68 -37 77 -32 Q 66 -29 54 -31Z','#1d4f85')+'<circle cx="40" cy="-51" r="2.5" fill="#1d4f85"/>',
+ h_fest:S_('M28 -34 L40 -72 L52 -34Z','#9c36b5')+'<path d="M32 -46 L48 -46 M35 -58 L45 -58" stroke="#ffc93c" stroke-width="3"/><circle cx="40" cy="-73" r="4.5" fill="#ffc93c" stroke="#22313f" stroke-width="2"/>',
+ h_cowboy:S_('M27 -36 Q 25 -58 40 -55 Q 55 -58 53 -36Z','#9a6430')+'<rect x="27" y="-42" width="26" height="4" fill="#3b2412"/><ellipse cx="40" cy="-35" rx="28" ry="6" fill="#9a6430" stroke="#22313f" stroke-width="2"/>',
+ h_viking:S_('M24 -42 Q 10 -46 6 -64 Q 16 -52 27 -50Z','#f1e3c6')+S_('M56 -42 Q 70 -46 74 -64 Q 64 -52 53 -50Z','#f1e3c6')+S_('M22 -30 Q 22 -55 40 -55 Q 58 -55 58 -30Z','#9aa5b1')+'<rect x="22" y="-34" width="36" height="5" fill="#6b7785" stroke="#22313f" stroke-width="1.5"/>',
+ h_top:'<rect x="27" y="-72" width="26" height="36" rx="2" fill="#23262b" stroke="#22313f" stroke-width="2"/><rect x="27" y="-46" width="26" height="5" fill="#d4142f"/><ellipse cx="40" cy="-36" rx="21" ry="4.5" fill="#23262b" stroke="#22313f" stroke-width="2"/>',
+ h_krone:S_('M24 -34 L24 -52 L32 -43 L40 -58 L48 -43 L56 -52 L56 -34Z','#ffc93c','stroke="#a6750a"')+'<circle cx="40" cy="-41" r="3" fill="#d4142f"/><circle cx="30" cy="-39" r="2.3" fill="#2b6cb0"/><circle cx="50" cy="-39" r="2.3" fill="#2f9e44"/>'};
+const GLASSES={
+ g_nord:'<path d="M39 -23 L22 -25" stroke="#22313f" stroke-width="2"/><circle cx="46" cy="-22" r="7.5" fill="rgba(255,255,255,.25)" stroke="#22313f" stroke-width="3"/>',
+ g_sol:'<path d="M38 -23 L22 -25" stroke="#111" stroke-width="2.5"/><rect x="37" y="-28" width="18" height="11" rx="5" fill="#111"/><path d="M41 -25 L46 -25" stroke="#fff" stroke-width="2" opacity=".6"/>',
+ g_stjerne:'<path d="M38 -23 L22 -25" stroke="#22313f" stroke-width="2"/><path d="M46 -32 L48.6 -25.4 L55.5 -25 L50.2 -20.6 L52 -13.8 L46 -17.6 L40 -13.8 L41.8 -20.6 L36.5 -25 L43.4 -25.4Z" fill="#ff6fb5" stroke="#22313f" stroke-width="1.8" stroke-linejoin="round"/>'};
+const RAINBOW='<defs><linearGradient id="gkRainbow" x1="0" x2="1"><stop offset="0" stop-color="#e03131"/><stop offset=".25" stop-color="#f08c00"/><stop offset=".5" stop-color="#2f9e44"/><stop offset=".75" stop-color="#1971c2"/><stop offset="1" stop-color="#9c36b5"/></linearGradient></defs>';
+function buildPip(look){let s=PIPSVG;const sc=SHOP.find(x=>x.id==look.scarf);
+ if(sc){s=s.replace('fill="#d4142f" stroke="#22313f" stroke-width="1.5"',`fill="${sc.c}" stroke="#22313f" stroke-width="1.5"`).replace('stroke="#d4142f" stroke-width="7"',`stroke="${sc.c}" stroke-width="7"`);
+  if(sc.stripe)s=s.replace('<path class="wingF"',`<path d="M27 -9 Q 40 -1 53 -9" fill="none" stroke="${sc.stripe}" stroke-width="2.6" stroke-linecap="round"/><path class="wingF"`)}
+ const acc=(GLASSES[look.glasses]||'')+(HATS[look.hat]||'');
+ return RAINBOW+s.replace('<path class="wingF"',acc+'<path class="wingF"')}
+function applyLook(){const pb=$('#pipBody');if(pb)pb.innerHTML=buildPip(P.look)}
+function pipThumb(look){return `<svg viewBox="-115 -85 210 135" aria-hidden="true"><defs>${(document.querySelector('#skySvg defs')||{}).innerHTML||''}</defs><g transform="scale(.92)">${buildPip(look).replace(/<circle class="spark"[^>]*\/>/,'')}</g></svg>`}
+window.__gkTrail=p=>{const t=P.look.trail;if(t=='t_guld')return Math.random()<.7?'#ffc93c':'#fff3b0';if(t=='t_regn')return `hsl(${Math.floor(Math.random()*360)} 90% 60%)`;if(t=='t_hjerte')return Math.random()<.6?'#ff8cc6':'#fff';return null};
+
+/* ================= BUTIK + MÆRKER ================= */
+function shop(tab='shop'){playing(false);
+ const owns=id=>P.owned.includes(id);
+ const itemHtml=it=>{const on=it.slot!='item'&&P.look[it.slot]==it.id;const own=it.slot=='item'?false:owns(it.id);
+  const vis=it.c?`<span class="sw" style="background:${it.c.startsWith('url')?'linear-gradient(90deg,#e03131,#f08c00,#2f9e44,#1971c2,#9c36b5)':it.c}${it.stripe?`;box-shadow:inset 0 -8px 0 ${it.stripe}`:''}"></span>`:`<span class="ic">${it.ic}</span>`;
+  let act;if(it.slot=='item')act=`<button class="btn small${P.korn>=it.p&&P.freeze<2?' go':''}" data-buy="${it.id}"${P.korn<it.p||P.freeze>=2?' disabled':''}>${P.freeze>=2?'Du har 2':`Køb · ${it.p} 🌾`}</button><small>Du har ${P.freeze}</small>`;
+  else if(on)act=`<button class="btn small" data-off="${it.slot}">Tag af</button>`;
+  else if(own)act=`<button class="btn small go" data-on="${it.id}">Tag på</button>`;
+  else act=`<button class="btn small${P.korn>=it.p?' go':''}" data-buy="${it.id}"${P.korn<it.p?' disabled':''}>Køb · ${it.p} 🌾</button>`;
+  return `<div class="item${on?' on':''}">${vis}<b>${esc(it.name)}</b>${it.d?`<small>${esc(it.d)}</small>`:''}${act}</div>`};
+ const sec=(t,slot)=>`<div class="lh">${t}</div><div class="items">${SHOP.filter(x=>x.slot==slot).map(itemHtml).join('')}</div>`;
+ card.innerHTML=`<div class="kicker"><span>${tab=='shop'?'Pips butik':'Dine mærker'}</span><span>${Object.keys(P.badges).length}/${BADGES.length} mærker</span></div>
+ <div class="shopTop">${pipThumb(P.look)}<div><b>${P.korn} 🌾</b><p class="hint" style="margin:0">Du tjener korn ved at spille: dagens spil, guldkorn, streaks og mærker. Ekstraspillene giver op til ${ARC_CAP} korn om dagen.</p></div></div>
+ <div class="tabs2" role="tablist"><button class="${tab=='shop'?'on':''}" id="tS">Butik</button><button class="${tab=='badges'?'on':''}" id="tB">Mærker</button></div>
+ ${tab=='shop'?sec('Hatte','hat')+sec('Briller','glasses')+sec('Halstørklæder','scarf')+sec('Spor når Pip flyver','trail')+sec('Ekstra','item')
+ :`<div class="badges">${BADGES.map(([id,ic,n,d,f,k])=>`<div class="bdg${P.badges[id]?'':' off'}"><span class="ic">${ic}</span><b>${esc(n)}</b><small>${esc(d)}</small><small>${P.badges[id]?'✓ Optjent '+esc(dk(P.badges[id])):'+'+k+' korn'}</small></div>`).join('')}</div>`}
+ <div class="spacer"></div><button class="btn" id="shBack">Til forsiden</button>`;
+ $('#tS').onclick=()=>shop('shop');$('#tB').onclick=()=>shop('badges');$('#shBack').onclick=home;
+ card.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const it=SHOP.find(x=>x.id==b.dataset.buy);if(!it||P.korn<it.p)return;P.korn-=it.p;P.stats.buys++;
+  if(it.slot=='item'){if(it.id=='frys')P.freeze=Math.min(2,P.freeze+1)}else{P.owned.push(it.id);P.look[it.slot]=it.id;applyLook()}
+  const nb=checkBadges();save();toast(nb.length?`Købt! Nyt mærke: ${nb[0].ic} ${nb[0].n}`:`Købt: ${it.name}`);shop('shop')});
+ card.querySelectorAll('[data-on]').forEach(b=>b.onclick=()=>{const it=SHOP.find(x=>x.id==b.dataset.on);P.look[it.slot]=it.id;applyLook();save();shop('shop')});
+ card.querySelectorAll('[data-off]').forEach(b=>b.onclick=()=>{P.look[b.dataset.off]='';applyLook();save();shop('shop')});
+ if(mobile())window.scrollTo({top:0,behavior:'smooth'})}
+
+/* ================= DELEKORT (billede) ================= */
+async function shareCard(o){const btn=$('#shareImg');if(btn){btn.disabled=true;btn.textContent='Laver billede …'}
+ try{const blob=await drawCard(o);const file=new File([blob],'guldkorn-'+o.ds+'.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:shareText(o)})}catch(e){}}
+  else sheet(URL.createObjectURL(blob),file.name)}
+ catch(e){toast('Kunne ikke lave billedet')}finally{if(btn){btn.disabled=false;btn.textContent='📸 Del billede'}}}
+function sheet(url,name){const d=document.createElement('div');d.className='sheet';d.innerHTML=`<div class="in" role="dialog" aria-label="Dit delekort"><img src="${url}" alt="Dit Guldkorn-resultat"><p class="hint" style="margin:0">Tryk længe på billedet for at gemme det, eller download det.</p><div class="row"><a class="btn go" href="${url}" download="${name}">Download</a><button class="btn" id="shX">Luk</button></div></div>`;document.body.appendChild(d);
+ const close=()=>{d.remove();URL.revokeObjectURL(url)};d.querySelector('#shX').onclick=close;d.onclick=e=>{if(e.target==d)close()}}
+function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#888'}
+async function drawCard(o){const W=1080,H=1350;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ try{await document.fonts.load('700 80px Fredoka')}catch(e){}
+ const F=(s,w=700)=>`${w} ${s}px Fredoka, system-ui, sans-serif`;
+ let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#4aa6e8');g.addColorStop(.6,'#bfe3ff');g.addColorStop(1,'#eaf7ff');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='rgba(255,255,255,.85)';[[160,260,60],[230,250,75],[300,265,55],[820,170,55],[880,150,70],[950,175,50]].forEach(([a,b,r])=>{x.beginPath();x.arc(a,b,r,0,7);x.fill()});
+ x.fillStyle='#1f8fd6';x.fillRect(0,H-120,W,120);x.fillStyle='#2b6cb0';x.fillRect(0,H-120,W,10);
+ x.textAlign='center';x.fillStyle='#12263a';x.font=F(110);const t1='Guld',t2='korn';const w1=x.measureText(t1).width,w2=x.measureText(t2).width;
+ x.textAlign='left';x.fillText(t1,W/2-(w1+w2)/2,150);x.fillStyle='#e0a800';x.fillText(t2,W/2-(w1+w2)/2+w1,150);
+ x.textAlign='center';x.fillStyle='#24415e';x.font=F(40,600);x.fillText(dk(o.ds),W/2,215);
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-115 -85 210 135" width="630" height="405"><defs>${(document.querySelector('#skySvg defs')||{}).innerHTML||''}</defs><g transform="scale(.92)">${buildPip(P.look).replace(/<circle class="spark"[^>]*\/>/,'')}</g></svg>`;
+ await new Promise(ok=>{const im=new Image();im.onload=()=>{x.drawImage(im,W/2-315,250,630,405);ok()};im.onerror=ok;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+ const n=o.res.length,sz=150,gap=22,x0=W/2-(n*sz+(n-1)*gap)/2,y0=700;
+ o.res.forEach((r,i)=>{const T=tier(r.pts,r.timeout);const col=cssv((T.c.match(/--[\w-]+/)||['--t0'])[0]);const xx=x0+i*(sz+gap);
+  x.fillStyle=col;x.beginPath();x.roundRect?x.roundRect(xx,y0,sz,sz,28):x.rect(xx,y0,sz,sz);x.fill();
+  x.fillStyle='#fff';x.font=F(58);x.fillText(String(r.pts),xx+sz/2,y0+sz/2+20)});
+ x.fillStyle='#12263a';x.font=F(120);x.fillText(o.total+' point',W/2,y0+sz+150);
+ x.font=F(46,600);x.fillStyle='#24415e';x.fillText('Pip fløj '+fmtM(o.total)+' op',W/2,y0+sz+215);
+ const st=streak();if(st>1){x.font=F(44,700);x.fillStyle='#c2410c';x.fillText('🔥 '+st+' dage i træk',W/2,y0+sz+280)}
+ x.fillStyle='#fff';x.font=F(40,700);x.fillText('Kan du slå mig? '+(location.host+location.pathname).replace(/\/$/,''),W/2,H-50);
+ return await new Promise(ok=>c.toBlob(ok,'image/png'))}
+
+/* ================= LIGAER ================= */
+let lgMode='today';
+function leagues(){const box=$('#leagueBox');if(!box)return;if(!ONLINE){box.innerHTML='';return}
+ if(!loggedIn()){box.innerHTML=`<div class="lh">Ligaer</div><p class="hint" style="margin:0">Lav en liga med klassen eller vennerne og se hinandens point. Det kræver en konto.</p>`;return}
+ box.innerHTML=`<div class="lh">Dine ligaer</div><p class="hint">Henter …</p>`;
+ api('gk_my_leagues',{p_token:ME.tok,p_day:today()}).then(r=>{if(!r||r.error)throw new Error((r&&r.error)||'x');drawLeagues(r.leagues||[])})
+  .catch(()=>{box.innerHTML=`<div class="lh">Ligaer</div><p class="hint">Ligaer er ikke klar endnu.</p>`})}
+function drawLeagues(L){const box=$('#leagueBox');if(!box)return;
+ const col={today:['I dag','today'],week:['7 dage','week'],total:['I alt','total']};
+ box.innerHTML=`<div class="lh" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Dine ligaer</span>${L.length?`<span class="tabs2" style="padding:2px">${Object.entries(col).map(([k,[n]])=>`<button class="${lgMode==k?'on':''}" data-m="${k}" style="padding:4px 10px">${n}</button>`).join('')}</span>`:''}</div>
+ ${L.map(l=>{const k=col[lgMode][1];const M=l.members.slice().sort((a,b)=>(b[k]??-1)-(a[k]??-1));return `<div class="lg"><h3><span>${esc(l.name)}</span><span class="code" title="Kode">${esc(l.code)}</span></h3>
+  <table><thead><tr><th>#</th><th>Spiller</th><th class="n">${col[lgMode][0]}</th></tr></thead><tbody>${M.map((m,i)=>`<tr class="${m.me?'me':''}"><td>${i+1}</td><td>${esc(m.username)}${m.me?' (dig)':''}</td><td class="n">${m[k]==null?'–':m[k]}</td></tr>`).join('')}</tbody></table>
+  <div class="row"><button class="btn small" data-share="${esc(l.code)}" data-name="${esc(l.name)}">Inviter</button><button class="lnk" data-leave="${esc(l.code)}">Forlad</button></div></div>`}).join('')}
+ <div class="row"><button class="btn small" id="lgNew">＋ Opret liga</button><button class="btn small" id="lgJoin">Deltag med kode</button></div><div id="lgForm"></div>`;
+ box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{lgMode=b.dataset.m;drawLeagues(L)});
+ box.querySelectorAll('[data-share]').forEach(b=>b.onclick=async()=>{const t=`Kom med i min Guldkorn-liga »${b.dataset.name}«! Kode: ${b.dataset.share}\n${location.origin+location.pathname}#liga=${b.dataset.share}`;try{if(navigator.share){await navigator.share({text:t});return}await navigator.clipboard.writeText(t);b.textContent='Kopieret!'}catch(e){b.textContent='Kode: '+b.dataset.share}});
+ box.querySelectorAll('[data-leave]').forEach(b=>b.onclick=()=>{if(b.dataset.sure){api('gk_league_leave',{p_token:ME.tok,p_code:b.dataset.leave}).then(leagues).catch(leagues)}else{b.dataset.sure=1;b.textContent='Tryk igen for at forlade'}});
+ const form=(label,ph,max,go,fn)=>{$('#lgForm').innerHTML=`<form class="row nowrap" id="lgF"><input class="inp" id="lgIn" placeholder="${ph}" maxlength="${max}" aria-label="${label}" autocomplete="off"><button class="btn go small" type="submit">${go}</button></form><p class="msg" id="lgMsg" role="alert"></p>`;$('#lgIn').focus();
+  $('#lgF').onsubmit=async e=>{e.preventDefault();const v=$('#lgIn').value.trim();if(!v)return;try{const r=await fn(v);if(!r||r.error){$('#lgMsg').textContent=(r&&r.error)||'Noget gik galt';return}leagues();toast(`Du er med i »${r.name}«`)}catch(err){$('#lgMsg').textContent='Kunne ikke nå serveren'}}};
+ $('#lgNew').onclick=()=>form('Ligaens navn','Navn, fx 3.g Rønne',30,'Opret',v=>api('gk_league_create',{p_token:ME.tok,p_name:v}));
+ $('#lgJoin').onclick=()=>form('Ligakode','Kode (6 tegn)',6,'Deltag',v=>api('gk_league_join',{p_token:ME.tok,p_code:v}));
+ const pend=store.get('gk:ligajoin');if(pend){store.set('gk:ligajoin',null);$('#lgJoin').click();$('#lgIn').value=pend}}
+{const m=location.hash.match(/^#liga=([A-Za-z0-9]{6})$/);if(m){store.set('gk:ligajoin',m[1].toUpperCase());try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
+
+/* ================= GULDFEBER (60 sekunder) ================= */
+let rushT=null;
+function rush(){clearInterval(rushT);playing(false);const best=P.stats.rushBest||0;
+ card.innerHTML=`<div class="kicker"><span>⚡ Guldfeber</span><span>Rekord: ${best} point</span></div>
+ <h2 class="q">60 sekunder. Ét spørgsmål. Så mange svar du kan.</h2>
+ <p class="lead" style="font-size:16px">Hvert rigtigt svar giver point efter, hvor sjældent det er – guldkornet giver 100. Forkerte svar koster ikke noget, så bare skyd løs. Spørgsmålene er øvespørgsmål og tidligere dages spørgsmål.</p>
+ <div class="row"><button class="btn go bigbtn" id="rGo">Start Guldfeber ▸</button></div><div class="spacer"></div><button class="btn" id="rBack">Til forsiden</button>`;
+ $('#rGo').onclick=rushPlay;$('#rBack').onclick=home}
+function rushPlay(){const pool=pastPool();const q=Q[pool[Math.floor(Math.random()*pool.length)]];const R={q,found:[],score:0};const DUR=60000;
+ playing(true);setDayMax(500);setAlt(0);
+ card.innerHTML=`<div class="kicker"><span>⚡ Guldfeber</span><span id="rCnt">0 svar</span></div>
+ <h2 class="q">${esc(q.q)}</h2><div class="rushHead"><b id="rScore">0</b><span class="secs" id="rSecs">60 sek.</span></div>
+ <div class="timer" id="rTm"><b></b></div>
+ <form class="row nowrap" id="rF" autocomplete="off"><input class="inp" id="rIn" placeholder="Skriv et svar…" maxlength="70" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="btn go" type="submit">Svar</button></form>
+ <p class="msg" id="rMsg" role="alert"></p><div class="chips" id="rChips"></div><div class="spacer"></div><button class="lnk" id="rStop" style="align-self:center">Stop</button>`;
+ $('#rStop').onclick=()=>{clearInterval(rushT);rushEnd(R)};
+ if(mobile())window.scrollTo({top:0,behavior:'smooth'});
+ const inp=$('#rIn');inp.focus({preventScroll:true});
+ $('#rF').onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;const hit=judge(q,v);inp.value='';
+  const bad=m=>{$('#rMsg').textContent=m;inp.classList.remove('bad');void inp.offsetWidth;inp.classList.add('bad')};
+  if(!hit)return bad(`»${v}« tæller ikke`);if(R.found.some(f=>f.name==hit.name))return bad(`${hit.name} har du allerede`);
+  $('#rMsg').textContent='';R.found.push(hit);R.score+=hit.pts;$('#rScore').textContent=R.score;$('#rCnt').textContent=R.found.length+' svar';
+  $('#rChips').insertAdjacentHTML('afterbegin',`<span style="background:${TIERS[hit.pts].c}">${esc(hit.name)} +${hit.pts}</span>`);
+  setAlt(Math.min(500,Math.round(R.score/2)),{pts:hit.pts})};
+ const t0=performance.now();clearInterval(rushT);rushT=setInterval(()=>{const left=DUR-(performance.now()-t0);if(!$('#rTm')){clearInterval(rushT);return}
+  if(left<=0){clearInterval(rushT);rushEnd(R);return}$('#rTm b').style.transform=`scaleX(${left/DUR})`;$('#rTm').classList.toggle('low',left<10000);$('#rSecs').textContent=Math.ceil(left/1000)+' sek.'},150)}
+function rushEnd(R){playing(false);const q=R.q;const prevBest=P.stats.rushBest||0;const rec=R.score>prevBest;if(rec)P.stats.rushBest=R.score;
+ const k=arcade(R.score/20);const nb=checkBadges();save();
+ const got=new Set(R.found.map(f=>f.name));const L=q.list;const gold=L[L.length-1];const miss=L.filter(e=>!got.has(e.name));
+ card.innerHTML=`<div class="kicker"><span>⚡ Guldfeber – tiden er gået</span><span>${R.found.length} svar</span></div>
+ <div class="big"><span class="pts">${R.score}</span><span class="yours">${rec?'🎉 Ny rekord!':'Rekord: '+prevBest+' point'}</span></div>
+ <p class="qsmall">${esc(q.q)}</p><div class="chips">${R.found.map(f=>`<span style="background:${TIERS[f.pts].c}">${esc(f.name)} +${f.pts}</span>`).join('')||'<span style="background:var(--t0)">Ingen svar</span>'}</div>
+ <div class="rc"><div class="rc-row gold"><span class="lab">🟨 Guldkornet</span><span>${esc(gold.name)}${got.has(gold.name)?' (fundet!)':''}</span></div>
+ <div class="rc-row"><span class="lab">Du missede fx</span><span>${miss.slice(0,3).concat(miss.slice(-4,-1)).map(e=>esc(e.name)).join(' · ')}</span></div></div>
+ ${econHtml(k||nb.length?{korn:k,badges:nb}:null,'Guldfeber')}
+ <div class="spacer"></div><div class="row"><button class="btn go" id="rAgain">Ny runde</button><button class="btn" id="rHome">Til forsiden</button></div>`;
+ $('#rAgain').onclick=rushPlay;$('#rHome').onclick=home}
+
+/* ================= OP ELLER NED ================= */
+const DECKS={
+ bh:{name:'Bornholm mod Danmark',sub:'Indbyggere i bornholmske og danske byer',unit:'indbyggere',up:'Flere',down:'Færre',src:'Danmarks Statistik, 1. januar 2026',items:()=>HL.by.filter(t=>t[2]||(t[1]<=20000)).map(t=>({n:t[0],v:t[1],bh:!!t[2]}))},
+ by:{name:'Danske byer',sub:'Hvilken by har flest indbyggere?',unit:'indbyggere',up:'Flere',down:'Færre',src:'Danmarks Statistik, 1. januar 2026',items:()=>HL.by.filter(t=>!t[2]).map(t=>({n:t[0],v:t[1]}))},
+ kom:{name:'Kommuner – indbyggere',sub:'Alle 98 kommuner',unit:'indbyggere',up:'Flere',down:'Færre',src:'Danmarks Statistik, 1. januar 2026',items:()=>HL.kom.map(t=>({n:t[0]+' Kommune',v:t[1]}))},
+ areal:{name:'Kommuner – areal',sub:'Hvilken kommune er størst?',unit:'km²',up:'Større',down:'Mindre',src:'Danmarks Statistik, 2026',items:()=>HL.areal.map(t=>({n:t[0]+' Kommune',v:t[1]}))}};
+const fmtV=(v,u)=>u=='km²'?v.toLocaleString('da-DK',{minimumFractionDigits:1,maximumFractionDigits:1})+' km²':v.toLocaleString('da-DK')+' '+u;
+function hl(){playing(false);const B=P.stats.hlBest||{};
+ card.innerHTML=`<div class="kicker"><span>▲▼ Op eller ned</span><span>Rigtige tal fra Danmarks Statistik</span></div>
+ <h2 class="q">Flere eller færre?</h2><p class="lead" style="font-size:16px">Du ser to steder. Gæt om det nederste har flere eller færre end det øverste. Hver gang du har ret, flyver Pip højere. Ét forkert gæt, og det er slut.</p>
+ <div class="decks">${Object.entries(DECKS).map(([k,d])=>`<button class="deck" data-d="${k}"><span><b>${esc(d.name)}</b><br><small>${esc(d.sub)}</small></span><small>Rekord: ${B[k]||0}</small></button>`).join('')}</div>
+ <div class="spacer"></div><button class="btn" id="hBack">Til forsiden</button>`;
+ card.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>hlPlay(b.dataset.d));$('#hBack').onclick=home}
+function hlPlay(dk_){const D=DECKS[dk_];const items=D.items();const recent=[];let score=0;
+ const pick=a=>{let cand=items.filter(x=>x.n!=a.n&&!recent.includes(x.n));
+  if(dk_=='bh'){if(!a.bh)cand=cand.filter(x=>x.bh);else if(a.v<1500)cand=cand.filter(x=>x.bh)}
+  let good=cand.filter(x=>x.v/a.v>0.4&&x.v/a.v<2.5&&x.v!=a.v);if(good.length<3)good=cand;return good[Math.floor(Math.random()*good.length)]};
+ let A=dk_=='bh'?items.filter(x=>x.bh)[Math.floor(Math.random()*19)]:items[Math.floor(Math.random()*items.length)],Bx=pick(A);
+ playing(true);setDayMax(300);setAlt(0);
+ const draw=(st)=>{card.innerHTML=`<div class="kicker"><span>▲▼ ${esc(D.name)}</span><span>${score} rigtige</span></div>
+  <div class="hlc"><span class="nm">${esc(A.n)}</span><span class="val">${fmtV(A.v,D.unit)}</span></div>
+  <div class="hlc b${st?(st.ok?' ok':' no'):''}" id="hB"><span class="nm">${esc(Bx.n)}</span><span class="val" id="hV">${st?'':'?'}</span><span class="unit">${st?(st.ok?'✓ Rigtigt!':'✗ Forkert'):(D.unit=='km²'?'Større eller mindre areal?':'Flere eller færre indbyggere?')}</span></div>
+  ${st?'':`<div class="hlbtns"><button class="btn go" id="hUp">▲ ${D.up}</button><button class="btn" id="hDn">▼ ${D.down}</button></div>`}
+  <p class="hint" style="text-align:center">Kilde: ${esc(D.src)}</p>${st?'':'<button class="lnk" id="hStop" style="align-self:center">Stop spillet</button>'}`;
+  if(!st){$('#hUp').onclick=()=>guess(1);$('#hDn').onclick=()=>guess(-1);$('#hStop').onclick=()=>hlEnd(dk_,score,A,Bx,D,true)}};
+ const guess=dir=>{const ok=Bx.v==A.v||(dir>0?Bx.v>A.v:Bx.v<A.v);draw({ok});const el=$('#hV');const t0=performance.now();
+  (function s(t){const k=Math.min(1,(t-t0)/700);el.textContent=fmtV(Math.round(Bx.v*(1-Math.pow(1-k,3))*(D.unit=='km²'?10:1))/(D.unit=='km²'?10:1),D.unit);if(k<1)requestAnimationFrame(s)})(t0);
+  setTimeout(()=>{if(ok){score++;setAlt(Math.min(300,score*10),{pts:score%5==0?60:30});recent.push(A.n);if(recent.length>12)recent.shift();A=Bx;Bx=pick(A);draw()}else hlEnd(dk_,score,A,Bx,D)},ok?1100:1500)};
+ draw()}
+function hlEnd(dk_,score,A,Bx,D,stopped){playing(false);const B=P.stats.hlBest||{};const prev=B[dk_]||0;const rec=score>prev;if(rec){B[dk_]=score;P.stats.hlBest=B}
+ const k=arcade(score*3);const nb=checkBadges();save();
+ card.innerHTML=`<div class="kicker"><span>▲▼ ${esc(D.name)}</span><span>Slut</span></div>
+ <div class="big"><span class="pts">${score}</span><span class="yours">${rec?'🎉 Ny rekord!':'rigtige i træk · rekord: '+prev}</span></div>
+ ${stopped?'':`<div class="hlc"><span class="nm">${esc(A.n)}</span><span class="val">${fmtV(A.v,D.unit)}</span></div><div class="hlc no"><span class="nm">${esc(Bx.n)}</span><span class="val">${fmtV(Bx.v,D.unit)}</span></div>`}
+ ${econHtml(k||nb.length?{korn:k,badges:nb}:null,'Op eller ned')}
+ <div class="spacer"></div><div class="row"><button class="btn go" id="hAgain">Prøv igen</button><button class="btn" id="hOther">Andre emner</button><button class="btn" id="hHome">Forside</button></div>`;
+ $('#hAgain').onclick=()=>hlPlay(dk_);$('#hOther').onclick=hl;$('#hHome').onclick=home}
+
+/* party-sejr */
+function partyWin(){P.stats.partyWins++;const k=arcade(25);const nb=checkBadges();save();toast(`🏆 Sejr! +${k} korn${nb.length?' · nyt mærke: '+nb[0].ic+' '+nb[0].n:''}`)}
+
+window.__gkEcon={homeHook,recapHook,shop,reload:load,partyWin};
+window.__gkModes={rush,hl};
+load();
+if($('#streakBox'))homeHook(store.get(dayKey(today())));
 }
 </script>
 
