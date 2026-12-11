@@ -50,7 +50,7 @@ button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outl
 .logobtn{all:unset;cursor:pointer}.logobtn:focus-visible{outline:3px solid var(--sun);border-radius:8px}
 .homebtn{font-weight:800;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink);white-space:nowrap}.homebtn:hover{border-color:var(--ink)}
 .lead{margin:0;font-size:17px}
-.emo{font-size:28px;letter-spacing:2px}
+.emo{display:flex;gap:8px;flex-wrap:wrap}.emo .tb{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:26px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
 .bigbtn{min-height:58px;font-size:19px;padding:0 28px}
 .qlist{list-style:none;margin:0;padding:0;display:grid;gap:6px;counter-reset:q}
 .qlist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:var(--soft);counter-increment:q}
@@ -124,6 +124,22 @@ dialog.code form{display:grid;gap:12px}dialog.code h3{margin:0;font:700 22px Fre
 .om summary{cursor:pointer;font-weight:800;text-align:center;opacity:.75;list-style:none}
 .om summary::-webkit-details-marker{display:none}
 .om h2{font-size:18px;margin:14px 0 6px}.om h3{font-size:15px;margin:12px 0 4px}.om ul{padding-left:20px;margin:4px 0}
+
+/* kompakt forside */
+.modes.compact{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.modes.compact .mode{min-height:0;padding:10px 10px;text-align:left}
+.modes.compact .mode b{font-size:15.5px}.modes.compact .mode span{font-size:12px}
+.hq{margin:0}.hlead{margin:0}
+#homeStreak{font-weight:800;color:#e8590c}
+@media(max-width:780px){.modes.compact{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.onhome .sky{height:150px!important}body.onhome .hud{transform:scale(.85);transform-origin:top left}
+ .hlead{font-size:15px!important}}
+@media(max-width:780px) and (max-height:700px){body.onhome .sky{height:120px!important}}
+/* Forbi-skilt under flyveturen */
+.fx .passed{position:absolute;left:50%;top:18%;transform:translateX(-50%);background:rgba(19,32,44,.85);color:#fff;font:700 15px Fredoka,sans-serif;padding:6px 12px;border-radius:999px;white-space:nowrap;animation:passpop 1.5s ease-out forwards;z-index:5}
+@media(max-width:780px){.fx .passed{top:8px;left:auto;right:40px;transform:none;font-size:13px;animation-name:passpopm}}
+@keyframes passpopm{0%{opacity:0;transform:translateY(8px) scale(.85)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+@keyframes passpop{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1.06)}25%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
 </style>
 </head>
 <body>
@@ -486,7 +502,7 @@ function daySet(ds){const s0=dayNum(START),fe=dayNum(FREEZE_END);const d=Math.ma
  for(let x=fe+1;x<=d;x++){const n=3+Math.floor(rng(x*31)()*3);res=[];for(let k=0;k<n;k++){if(ptr>=order.length){cycle++;ptr=0;order=shuffled(S.daily,777+cycle*101)}res.push(order[ptr++])}}
  S.memo[d]=res;return res}
 /* Trin og navne – ret navnene her. Point som i Krillion: 0, 10, 15, 30, 60, 85, 100 */
-const TIERS={100:{n:'Guldkornet',d:'det allersjældneste svar',c:'var(--t100)',e:'🟨'},85:{n:'Kælderfund',d:'et svar kun de færreste kender',c:'var(--t85)',e:'🟦'},60:{n:'Nørdpoint',d:'et sjældent svar',c:'var(--t60)',e:'⬜'},30:{n:'Hverdagskost',d:'et ret almindeligt svar',c:'var(--t30)',e:'🟧'},15:{n:'Klassens ræv',d:'et snu svar, der teknisk set er rigtigt',c:'var(--t15)',e:'🟪'},10:{n:'Hele klassen sagde det samme',d:'det svar alle siger',c:'var(--t10)',e:'🟫'},0:{n:'Øv bøv',d:'intet gyldigt svar i tide',c:'var(--t0)',e:'⬛'}};
+const TIERS={100:{n:'Guldkornet',d:'det allersjældneste svar',c:'var(--t100)',e:'🌟'},85:{n:'Kælderfund',d:'et svar kun de færreste kender',c:'var(--t85)',e:'💎'},60:{n:'Nørdpoint',d:'et sjældent svar',c:'var(--t60)',e:'🤓'},30:{n:'Hverdagskost',d:'et ret almindeligt svar',c:'var(--t30)',e:'🍞'},15:{n:'Klassens ræv',d:'et snu svar, der teknisk set er rigtigt',c:'var(--t15)',e:'🦊'},10:{n:'Hele klassen sagde det samme',d:'det svar alle siger',c:'var(--t10)',e:'🐑'},0:{n:'Øv bøv',d:'intet gyldigt svar i tide',c:'var(--t0)',e:'💨'}};
 function tier(p,timeout){const T=TIERS[p]||TIERS[0];return{...T,n:p==100?'Du har fundet guldkornet!':T.n,k:'p'+p}}
 
 /* ---------- himlen ---------- */
@@ -550,12 +566,22 @@ function drawSky(){const s=$('#skySvg');const top=y(TOPM+120);
 /* højdeskiftet i SVG-enheder: hele verden flyttes ned, så Pips højde står ud for ham */
 let curAlt=0,dayMax=500;
 function nextMile(m){return MILES.find(x=>x[0]>m+0.5)}
-function setAlt(m,react){const cm=Math.min(m,TOPM);$('#world').style.transform=`translateY(${cm*PXM}px)`;
- const pip=$('#pip');const lift=react&&react.pts?Math.min(40,react.pts*.4):0;pip.setAttribute('transform',`translate(${PIPX} ${PIPY-lift})`);setTimeout(()=>pip.setAttribute('transform',`translate(${PIPX} ${PIPY})`),1100);
- const from=curAlt;curAlt=m;const t0=performance.now();(function step(t){const k=Math.min(1,(t-t0)/1100);$('#altNum').textContent=fmtM(from+(m-from)*k);if(k<1)requestAnimationFrame(step)})(t0);
+/* Flyveturen: kameraet følger Pip op. Jo længere op, jo længere tur – og vi passerer bygningerne undervejs. */
+let flightMs=1100;
+const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+function setAlt(m,react){const cm=Math.min(m,TOPM);const from=curAlt;const gain=Math.max(0,Math.min(m,TOPM)-Math.min(from,TOPM));
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const dur=react&&!reduce?Math.round(Math.min(3000,Math.max(1000,900+gain*9))):1100;flightMs=dur;
+ const w=$('#world');w.style.transition=`transform ${dur}ms cubic-bezier(.65,0,.35,1)`;w.style.transform=`translateY(${cm*PXM}px)`;
+ const pip=$('#pip');const lift=react&&react.pts?Math.min(46,react.pts*.46):0;pip.setAttribute('transform',`translate(${PIPX} ${PIPY-lift})`);clearTimeout(setAlt._t);setAlt._t=setTimeout(()=>pip.setAttribute('transform',`translate(${PIPX} ${PIPY})`),dur);
+ curAlt=m;const t0=performance.now();(function step(t){const k=Math.min(1,(t-t0)/dur);$('#altNum').textContent=fmtM(from+(m-from)*ease(k));if(k<1)requestAnimationFrame(step)})(t0);
+ if(react&&gain>0&&!reduce){const passed=MILES.filter(x=>x[0]>Math.min(from,TOPM)&&x[0]<=Math.min(m,TOPM)&&x[0]>=10);
+  /* find tidspunktet hvor kurven passerer hver bygning */
+  passed.forEach((x,ix)=>{const f=(x[0]-from)/(m-from);let lo=0,hi=1;for(let n=0;n<14;n++){const mid=(lo+hi)/2;if(ease(mid)<f)lo=mid;else hi=mid}
+   setTimeout(()=>passTag(x),Math.round(hi*dur)+ix*40)})}
  const pct=cm/TOPM*100;$('#fill').style.height=pct+'%';$('#meDot').style.bottom=pct+'%';
  const nx=nextMile(m);$('#next').innerHTML=nx?`Næste: ${nx[1]} <small>· ${fmtM(nx[0]-m)} tilbage</small><div class="bar"><i style="width:${Math.min(100,m/dayMax*100)}%"></i></div><small>Dagens maks: ${fmtM(dayMax)}</small>`:`Pip har nået toppen!<div class="bar"><i style="width:100%"></i></div>`;
- if(react){pip.classList.remove('fast','loop','sad','climb');pip.getBoundingClientRect();const p=react.pts;boost(p);
+ if(react){pip.classList.remove('fast','loop','sad','climb');pip.getBoundingClientRect();const p=react.pts;boost(p);if(p>0&&gain>0){pip.classList.add('fast');clearTimeout(setAlt._f);setAlt._f=setTimeout(()=>{if(p<60)pip.classList.remove('fast')},dur)}
   if(p>=100){pip.classList.add('loop','fast');const sp=$('#spark');sp.classList.remove('on');sp.getBoundingClientRect();sp.classList.add('on');say('WIIIII! Du har fundet guldkornet!')}
   else if(p>=85){pip.classList.add('fast');say('Kælderfund – hold da op!')}
   else if(p>=60){pip.classList.add('fast');say('Nørdpoint! Op vi flyver.')}
@@ -574,6 +600,7 @@ function boost(p){const sky=$('#sky'),fx=$('#fx'),pip=$('#pip'),hud=document.que
  if(p>=85){const C=['#d4142f','#ffc93c','#ffffff','#2b6cb0','#ff8a00'];for(let i=0;i<(p>=100?60:32);i++){const c=document.createElement('i');c.className='conf';c.style.left=Math.random()*100+'%';c.style.background=C[i%C.length];c.style.setProperty('--r',(Math.random()*720-360)+'deg');c.style.setProperty('--dx',(Math.random()*60-30)+'px');c.style.animationDuration=(1.6+Math.random()*1.2)+'s';c.style.animationDelay=(Math.random()*.4)+'s';fx.appendChild(c);setTimeout(()=>c.remove(),3400)}}
  if(p>=100){sky.classList.add('flash');setTimeout(()=>sky.classList.remove('flash'),1400)}}
 function showRecord(){const b=store.get(bestKey())||0;$('#altBest').textContent=b?'Rekord: '+fmtM(b):'';const r=$('#rec');if(b){r.hidden=false;r.style.bottom=Math.min(100,b/TOPM*100)+'%'}}
+function passTag(x){const fx=$('#fx');if(!fx)return;fx.querySelectorAll('.passed').forEach(e=>e.remove());const e=document.createElement('div');e.className='passed';e.textContent=`🏁 Forbi ${x[1]} · ${fmtM(x[0])}`;fx.appendChild(e);setTimeout(()=>e.remove(),1500)}
 let st2;function say(t){const s=$('#say');s.textContent=t;s.classList.add('on');clearTimeout(st2);st2=setTimeout(()=>s.classList.remove('on'),2600)}
 
 /* ---------- spillet ---------- */
@@ -642,7 +669,8 @@ function dk(ds){const [yy,m,d]=ds.split('-').map(Number);return new Date(yy,m-1,
 function untilMidnight(){const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const s=(m-n)/1000;return Math.floor(s/3600)+' t '+Math.floor(s%3600/60)+' min'}
 function dots(){return `<div class="dots">${G.qs.map((q,i)=>{const r=G.res[i];return `<i class="${r?tier(r.pts,r.timeout).k:(i==G.i?'on':'')}"></i>`}).join('')}</div>`}
 const mobile=()=>matchMedia('(max-width:780px)').matches;
-function playing(on){document.body.classList.toggle('playing',on);$('#homeBtn').hidden=on;$('#skySvg').setAttribute('viewBox',on&&mobile()?'0 270 400 230':'0 0 400 600')}
+function playing(on){document.body.classList.toggle('playing',on);document.body.classList.remove('onhome');$('#homeBtn').hidden=on;$('#skySvg').setAttribute('viewBox',on&&mobile()?'0 270 400 230':'0 0 400 600')}
+function homeSky(){document.body.classList.add('onhome');if(mobile())$('#skySvg').setAttribute('viewBox','0 250 400 250')}
 function intro(){home()}
 /* ---------- Støt spillet ---------- */
 const supportOn=()=>!!(GK_SUPPORT.link||GK_SUPPORT.mobilepay);
@@ -664,20 +692,20 @@ function home(){if(window.__gkParty)window.__gkParty.leave();playing(false);clea
  if(ONLINE&&!ME.tok&&!ME.guest){$('#dateChip').textContent=dk(today());curAlt=0;setAlt(0);$('#homeBtn').hidden=true;loginView();return}
  const ds=today();const done=store.get(dayKey(ds));const qs=daySet(ds);$('#dateChip').textContent=dk(ds);dayMax=qs.length*100*MPP;
  curAlt=0;setAlt(done?done.total*MPP:0);showRecord();const best=store.get(bestKey())||0;const st=streak();
- card.innerHTML=`<div class="kicker"><span>Forside</span><span>${done?'Nye spørgsmål om '+untilMidnight():'Nye spørgsmål hver dag'}</span></div>
- <h2 class="q">${done?`Du fik ${done.total} point i dag`:'Dagens guldkorn venter'}</h2>
- ${done?`<div class="emo" aria-label="Dine resultater">${done.res.map(r=>tier(r.pts,r.timeout).e).join(' ')}</div>`:`<p class="lead">${qs.length} nye spørgsmål om Danmark. Find det svar, ingen andre tænker på – rammer du det allersjældneste, har du fundet guldkornet.</p>`}
+ homeSky();
+ card.innerHTML=`<div class="kicker"><span>${done?'Nye spørgsmål om '+untilMidnight():qs.length+' nye spørgsmål i dag'}</span><span id="homeStreak">${st>0?'🔥 '+st+(st==1?' dag':' dage'):''}</span></div>
+ <h2 class="q hq">${done?`Du fik ${done.total} point i dag`:'Dagens guldkorn venter'}</h2>
+ ${done?`<div class="emo" aria-label="Dine resultater">${done.res.map(r=>{const T=tier(r.pts,r.timeout);return `<span class="tb" style="background:${T.c}" title="${esc(T.n)} · ${r.pts} point">${T.e}</span>`}).join('')}</div>`:`<p class="lead hlead">Find det svar, ingen andre tænker på.</p>`}
  <div class="row">${done?'<button class="btn go" id="recapBtn">Se dagens svar og guldkorn</button>':'<button class="btn go bigbtn" id="startBtn">Start dagens spil ▸</button>'}</div>
+ <div class="modes compact" id="modes"><button class="mode m-party" id="partyBtn"><b>🎉 Party</b><span>Spil mod vennerne</span></button><button class="mode m-rush" id="rushBtn"><b>⚡ Guldfeber</b><span>60 sekunder</span></button><button class="mode m-hl" id="hlBtn"><b>▲▼ Op eller ned</b><span>Flere eller færre?</span></button><button class="mode m-pr" id="pr"><b>📝 Øvespil</b><span>Aldrig dagens</span></button></div>
  <div id="streakBox"></div>
+ ${ONLINE?'<div class="lbbox" id="lbbox"></div>':''}
  <div class="lh">Dagens spørgsmål</div>
  ${done?`<ol class="qlist">${done.res.map(r=>{const q=Q.find(x=>x.id==r.qid);const T=tier(r.pts,r.timeout);return `<li><span>${esc(q?q.q:'')}</span><span class="chip" style="background:${T.c}">${r.pts}</span></li>`}).join('')}</ol>`
-  :`<ol class="qlist locked">${qs.map((_,i)=>`<li><span>Spørgsmål ${i+1}</span><span aria-hidden="true">🔒</span></li>`).join('')}</ol><p class="hint" style="margin-top:-8px">Spørgsmålene vises, når du starter – så alle har lige vilkår.</p>`}
- ${ONLINE?'<div class="lbbox" id="lbbox"></div>':''}
+  :`<p class="hint" style="margin:0">🔒 ${qs.length} spørgsmål venter. De vises først, når du starter – så alle har lige vilkår.</p>`}
  <div class="stats3"><div><b>${best?fmtM(best):'–'}</b>din rekord</div><div><b>${st}</b>${st==1?'dag':'dage'} i træk</div><div><b>${Q.filter(q=>!q.o).length}</b>dagens-spørgsmål i puljen</div></div>
  <details class="how"><summary>Sådan spiller du</summary><p>Du får 3–5 spørgsmål. Skriv ét rigtigt svar til hvert – du har ${PER} sekunder, og forkerte svar bliver afvist, så du kan prøve igen. Jo sjældnere dit svar er, jo flere point. Mågen Pip flyver 1 meter op for hvert point – forbi Rundetårn, Himmelbjerget og Storebæltsbroen.</p>
- <ul class="rules">${[100,85,60,30,15,10,0].map(p=>`<li><i style="background:${TIERS[p].c}">${p}</i><b>${p==100?'Guldkornet':TIERS[p].n}</b>&nbsp;– ${TIERS[p].d}</li>`).join('')}</ul></details>
- <div class="lh">Flere spil</div>
- <div class="modes" id="modes"><button class="mode m-party" id="partyBtn"><b>🎉 Party</b><span>Send bomben videre – spil mod vennerne</span></button><button class="mode m-rush" id="rushBtn"><b>⚡ Guldfeber</b><span>60 sekunder – find så mange svar du kan</span></button><button class="mode m-hl" id="hlBtn"><b>▲▼ Op eller ned</b><span>Flere eller færre? Byer, øer, kommuner og lande</span></button><button class="mode m-pr" id="pr"><b>📝 Øvespil</b><span>Egne øvespørgsmål – aldrig dagens</span></button></div>
+ <ul class="rules">${[100,85,60,30,15,10,0].map(p=>`<li><i style="background:${TIERS[p].c}">${p}</i><b>${TIERS[p].e} ${p==100?'Guldkornet':TIERS[p].n}</b>&nbsp;– ${TIERS[p].d}</li>`).join('')}</ul></details>
  <div id="leagueBox"></div>${supportHtml('home')}`;
  if($('#startBtn'))$('#startBtn').onclick=()=>start(qs,ds,false);
  if($('#recapBtn'))$('#recapBtn').onclick=()=>recap(done,false);
@@ -712,11 +740,11 @@ function answer(txt,hit,timeout){clearInterval(timer);const q=Q[G.qs[G.i]];const
 function reveal(q,r){const T=tier(r.pts,r.timeout);const last=G.i+1>=G.qs.length;
  card.innerHTML=`<div class="kicker"><span>Spørgsmål ${G.i+1} af ${G.qs.length}${G.practice?' · øvespil':''}</span>${dots()}</div>
  <p class="qsmall">${esc(q.q)}</p>
- <div class="big pop"><span class="pts" id="ptsN">0</span><span class="tier" style="background:${T.c}">${T.n}</span></div>
+ <div class="big pop"><span class="pts" id="ptsN">0</span><span class="tier" style="background:${T.c}">${T.e} ${T.n}</span></div>
  <div class="yours">${r.match?`Du svarede <b>${esc(r.match)}</b>${norm(r.match)!=norm(r.ans)?` <span>(du skrev »${esc(r.ans)}«)</span>`:''}`:'Du nåede ikke at finde et gyldigt svar'}</div>
  <p class="hint">${last?'Næste skridt: se guldkornene og hvad de fleste svarede.':'Guldkornet og de andre svar ser du til sidst, når alle spørgsmål er besvaret.'}</p>
  <div class="spacer"></div><button class="btn go" id="nx">${last?'Se resultat og guldkorn':'Næste spørgsmål'}</button>`;
- countUp($('#ptsN'),r.pts,900);
+ countUp($('#ptsN'),r.pts,Math.max(900,flightMs-150));
  const nx=$('#nx');nx.focus({preventScroll:true});nx.onclick=()=>{G.i++;if(G.i<G.qs.length)ask();else finish()}}
 function countUp(el,to,ms){const t0=performance.now();(function s(t){const k=Math.min(1,(t-t0)/ms);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(s)})(t0)}
 function finish(){const out={ds:G.ds,res:G.res,total:G.total,practice:G.practice,n:G.qs.length};
@@ -728,7 +756,7 @@ function recap(o,fresh){playing(false);dayMax=(o.n||o.res.length)*100*MPP;if(!fr
  <div class="big"><span class="pts">${o.total}</span><span class="yours">af ${o.res.length*100} mulige point · Pip nåede ${fmtM(o.total*MPP)}</span></div>
  <div class="recap">${o.res.map(r=>{const q=Q.find(x=>x.id==r.qid);if(!q)return'';const T=tier(r.pts,r.timeout);const L=q.list;const gold=L[L.length-1];const rare=L.slice(-4,-1).reverse();const common=L.slice(0,3);const me=n=>r.match==n?' class="mine"':'';
   return `<section class="rc"><h3>${esc(q.q)}</h3>
-  <div class="rc-you"><span>Dit svar: <b>${r.match?esc(r.match):'intet svar'}</b></span><span class="chip" style="background:${T.c}">${r.pts} · ${esc(r.pts==100?'Guldkornet':T.n)}</span></div>
+  <div class="rc-you"><span>Dit svar: <b>${r.match?esc(r.match):'intet svar'}</b></span><span class="chip" style="background:${T.c}">${T.e} ${r.pts} · ${esc(r.pts==100?'Guldkornet':T.n)}</span></div>
   <div class="rc-row gold"><span class="lab">🟨 Guldkornet</span><span${me(gold.name)}>${esc(gold.name)}</span></div>
   <div class="rc-row"><span class="lab">Andre sjældne</span><span>${rare.map(e=>`<span${me(e.name)}>${esc(e.name)}</span>`).join(' · ')}</span></div>
   <div class="rc-row"><span class="lab">Det sagde de fleste</span><span>${common.map(e=>`<span${me(e.name)}>${esc(e.name)}</span>`).join(' · ')}</span></div></section>`}).join('')}</div>
@@ -1206,7 +1234,8 @@ async function drawCard(o){const W=1080,H=1350;const c=document.createElement('c
  const n=o.res.length,sz=150,gap=22,x0=W/2-(n*sz+(n-1)*gap)/2,y0=700;
  o.res.forEach((r,i)=>{const T=tier(r.pts,r.timeout);const col=cssv((T.c.match(/--[\w-]+/)||['--t0'])[0]);const xx=x0+i*(sz+gap);
   x.fillStyle=col;x.beginPath();x.roundRect?x.roundRect(xx,y0,sz,sz,28):x.rect(xx,y0,sz,sz);x.fill();
-  x.fillStyle='#fff';x.font=F(58);x.fillText(String(r.pts),xx+sz/2,y0+sz/2+20)});
+  x.font=`${Math.round(sz*.46)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;x.fillText(T.e,xx+sz/2,y0+sz/2+sz*.12);
+  x.fillStyle='#fff';x.font=F(34);x.fillText(String(r.pts),xx+sz/2,y0+sz-18)});
  x.fillStyle='#12263a';x.font=F(120);x.fillText(o.total+' point',W/2,y0+sz+150);
  x.font=F(46,600);x.fillStyle='#24415e';x.fillText('Pip fløj '+fmtM(o.total)+' op',W/2,y0+sz+215);
  const st=streak();if(st>1){x.font=F(44,700);x.fillStyle='#c2410c';x.fillText('🔥 '+st+' dage i træk',W/2,y0+sz+280)}
