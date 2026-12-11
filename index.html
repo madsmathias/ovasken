@@ -238,6 +238,8 @@ header.top{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:w
 <li><b>Op eller ned</b> – har byen flere eller færre indbyggere? Bornholm mod resten af Danmark.</li>
 <li><b>Ligaer</b> – lav en liga for din klasse eller dine venner og se, hvem der klarer sig bedst.</li></ul>
 <h3>Koster det noget?</h3><p>Nej, Guldkorn er gratis og kræver ingen app. Du kan spille som gæst eller lave en konto med brugernavn og adgangskode.</p>
+<h3>Støt spillet</h3><p>Guldkorn er lavet og drives af <b>Mads Web Bornholm</b> i Rønne. Spillet er gratis, men man kan frivilligt give et selvvalgt beløb (fx 20 kr) for at støtte det – »Giv Pip en kebab«. Støtten giver ingen fordele i spillet; den går til drift og nye spørgsmål. Betaling sker sikkert via Stripe med kort, Apple Pay eller Google Pay.</p>
+<p data-contact hidden>Kontakt: <a data-mail href="#"></a></p>
 </details>
 <footer class="foot">Guldkorn · nye spørgsmål hver dag<button class="lock" id="lockBtn" aria-label="Udvikler" title="">🔒</button></footer>
 </div>
@@ -251,6 +253,8 @@ header.top{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:w
    ============================================================ */
 const GK_SUPABASE_URL = 'https://avplqlfkfbwhkmgecawd.supabase.co';   // fx 'https://abcdefgh.supabase.co'
 const GK_SUPABASE_KEY = 'sb_publishable_372EY6bAjHUJZAFV1t22Bg_QYouxiOi';   // den offentlige nøgle: 'sb_publishable_…' (ALDRIG den hemmelige)
+/* Støt spillet: udfyld et link (fx Stripe eller Ko-fi) og/eller et MobilePay-nummer. Står begge tomme, vises knappen ikke. */
+const GK_SUPPORT = { link: 'https://buy.stripe.com/cNi5kD4mX61J0FUae0cfK00', mobilepay: '', mail: '' };
 {
 const Q=[
 {id:'klub',o:1,p:1,q:'Nævn en dansk fodboldklub (alle rækker)',a:`FC København/FCK/København;Brøndby IF/Brøndby;FC Midtjylland/FCM/Midtjylland;AGF/Aarhus;OB/Odense Boldklub/Odense;AaB/Aalborg;FC Nordsjælland/FCN/Nordsjælland;Randers FC/Randers;Silkeborg IF/Silkeborg;Viborg FF/Viborg;Vejle Boldklub/Vejle;Lyngby BK/Lyngby;Sønderjyske/SønderjyskE;Esbjerg fB/Esbjerg;AC Horsens/Horsens;Hvidovre IF/Hvidovre;FC Fredericia/Fredericia;HB Køge/Køge;Hobro IK/Hobro;Vendsyssel FF/Vendsyssel;Kolding IF;B.93/B93;AB/Akademisk Boldklub;Fremad Amager;BK Frem/Frem;Hillerød Fodbold/Hillerød;Næstved BK/Næstved;FC Roskilde/Roskilde;FC Helsingør/Helsingør;Middelfart Boldklub/Middelfart;Thisted FC/Thisted;Skive IK/Skive;Nykøbing FC/Nykøbing;B1909/B 1909;B1913/B 1913;B1903/B 1903;KB/Kjøbenhavns Boldklub;Brønshøj Boldklub/Brønshøj;Vanløse IF/Vanløse;Holbæk B&I/Holbæk;BK Avarta/Avarta;Hellerup IK/Hellerup;Skovshoved IF/Skovshoved;Dalum IF/Dalum;Aarhus Fremad;Brabrand IF/Brabrand;VSK Aarhus/VSK;Jammerbugt FC/Jammerbugt;BK Marienlyst/Marienlyst;Ringkøbing IF/Ringkøbing;Holstebro BK/Holstebro;Ikast FS/Ikast;Herning Fremad;FC Svendborg/Svendborg;Slagelse B&I/Slagelse;FC Vestsjælland/Vestsjælland;Køge BK;Greve Fodbold/Greve;Ølstykke FC/Ølstykke;FC Sydvest 05/Sydvest;Varde IF/Varde;Randers Freja/Freja;Aalborg Chang/Chang;Aalborg Freja;Nørresundby BK/Nørresundby;FC Fyn;Næsby BK/Næsby;Kolding FC;Haderslev FK/Haderslev;Taastrup FC/Taastrup;Fremad Valby/Valby;Boldklubben Union/Union;Herfølge BK/Herfølge;Ishøj IF/Ishøj;Albertslund IF/Albertslund;Rødovre BK/Rødovre;Glostrup FK/Glostrup;Frederiksberg Boldklub;Gladsaxe-Hero/Gladsaxe;Kastrup BK/Kastrup;Tårnby FF/Tårnby;Hørsholm-Usserød IK/Hørsholm;Nivå-Kokkedal FK;Frederikssund IK;Hundested IK;Kalundborg GB/Kalundborg;Sorø Freja/Sorø;Ringsted IF/Ringsted;Vordingborg IF/Vordingborg;Viby IF/Viby;Hornbæk SG/Hornbæk;Grenaa IF/Grenaa;FC Djursland/Djursland;Struer BK/Struer;Lemvig GF/Lemvig;Hjørring IF/Hjørring;Frederikshavn fI/Frederikshavn;Skagen IK/Skagen;Brønderslev IF/Brønderslev;Aars IK/Aars;Hadsund BK/Hadsund;Odder IGF/Odder;Skanderborg Fodbold/Skanderborg;Kerteminde BK/Kerteminde;Nyborg G&IF/Nyborg;Faaborg IF/Faaborg;Assens FC/Assens;Bogense FF/Bogense;Tarup-Paarup IF;Sønderborg Fodbold/Sønderborg;Aabenraa BK/Aabenraa;Tønder SF/Tønder;Ribe BK/Ribe;Grindsted GIF/Grindsted;Billund IF/Billund;Vejen SF/Vejen;Bornholm IK Viking/Viking Rønne;Aakirkeby BK/Aakirkeby;Hasle BK/Hasle;Allinge-Sandvig IF/Allinge;Rønne IK/Rønne;Nexø BK/Nexø`},
@@ -583,10 +587,10 @@ function loadLB(ds,box,total){if(!ONLINE||!box)return;
  /* Spillerne ser ingen navne – kun hvor stor en del af dagens spillere de slog. Det fulde leaderboard ligger på udviklersiden. */
  const draw=(r)=>{const n=r?r.players:null;let h='<div class="lh" style="margin:0">Dagens placering</div>';
   if(!r)h+='<p class="hint">Henter …</p>';
-  else if(total==null)h+=`<p class="rankline">${n?`<b>${n}</b> ${n==1?'spiller har':'spillere har'} allerede spillet i dag.`:'Ingen har spillet i dag endnu – bliv den første!'}</p>`;
+  else if(total==null)h+=`<p class="rankline">Spil dagens spørgsmål og se, hvor mange procent af de andre du slår.</p>`;
   else{const others=r.others,pct=r.pct;
-   if(!others)h+='<p class="rankline">Du er den første, der har spillet i dag. Kom tilbage senere og se, hvordan du klarede dig mod de andre.</p>';
-   else h+=`<div class="rank"><div class="rankpct">${pct} %</div><p class="rankline">Du var bedre end <b>${pct} %</b> af ${others==1?'den ene anden':'de '+others+' andre'}, der har spillet i dag.${r.same?` ${r.same} fik samme point som dig.`:''}</p><div class="rankbar" role="img" aria-label="Bedre end ${pct} procent"><i style="width:${pct}%"></i></div></div>`}
+   if(!others)h+='<p class="rankline">Kom tilbage senere i dag og se, hvor mange procent du slog.</p>';
+   else h+=`<div class="rank"><div class="rankpct">${pct} %</div><p class="rankline">Du var bedre end <b>${pct} %</b> af dem, der har spillet i dag.</p><div class="rankbar" role="img" aria-label="Bedre end ${pct} procent"><i style="width:${pct}%"></i></div></div>`}
   box.innerHTML=h};
  draw(null);
  savePending.then(()=>api('gk_my_rank',{p_token:ME.tok||'',p_day:ds,p_total:total==null?-1:total}))
@@ -602,6 +606,22 @@ function dots(){return `<div class="dots">${G.qs.map((q,i)=>{const r=G.res[i];re
 const mobile=()=>matchMedia('(max-width:780px)').matches;
 function playing(on){document.body.classList.toggle('playing',on);$('#homeBtn').hidden=on;$('#skySvg').setAttribute('viewBox',on&&mobile()?'0 270 400 230':'0 0 400 600')}
 function intro(){home()}
+/* ---------- Støt spillet ---------- */
+const supportOn=()=>!!(GK_SUPPORT.link||GK_SUPPORT.mobilepay);
+function supportHtml(where){if(!supportOn())return '';
+ return where=='home'?`<div class="support"><span class="sp-ic" aria-hidden="true">🥙</span><div><b>Guldkorn er gratis</b><small>Ingen reklamer og ingen betalingsmur. Kan du lide spillet, kan du give Pip en kebab.</small></div><button class="btn small" data-support>Støt spillet</button></div>`
+ :`<p class="hint sp-line">Guldkorn er gratis og uden reklamer. <button class="lnk" data-support>🥙 Giv Pip en kebab</button></p>`}
+function supportOpen(){const d=document.createElement('div');d.className='sheet';const mp=String(GK_SUPPORT.mobilepay||'').replace(/\s+/g,'');
+ d.innerHTML=`<div class="in" role="dialog" aria-label="Støt Guldkorn"><div class="sp-head">🥙</div><h3 style="margin:0;text-align:center">Støt Guldkorn</h3>
+ <p style="margin:0">Guldkorn er gratis og bliver ved med at være det – uden reklamer og uden betalingsmur. Spillet er lavet af en gymnasieelev på Bornholm, og hvis du har lyst til at støtte det, bliver det brugt på at holde det kørende og lave nye spørgsmål.</p>
+ ${mp?`<div class="sp-mp"><small>MobilePay</small><b>${esc(mp)}</b><button class="btn small" id="spCopy">Kopiér nummer</button></div>`:''}
+ ${GK_SUPPORT.link?`<a class="btn go" href="${esc(GK_SUPPORT.link)}" target="_blank" rel="noopener">Støt med kort, Apple Pay eller Google Pay</a>`:''}
+ <p class="hint" style="margin:0;text-align:center">Helt frivilligt – du får præcis det samme spil uanset hvad. Tak! 💛</p>
+ <button class="btn" id="spX">Luk</button></div>`;
+ document.body.appendChild(d);const close=()=>d.remove();d.onclick=e=>{if(e.target==d)close()};d.querySelector('#spX').onclick=close;
+ const c=d.querySelector('#spCopy');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(mp);c.textContent='Kopieret!'}catch(e){c.textContent=mp}}}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-support]'))supportOpen()});
+if(GK_SUPPORT.mail){const c=document.querySelector('[data-contact]'),m=document.querySelector('[data-mail]');if(c&&m){m.textContent=GK_SUPPORT.mail;m.href='mailto:'+GK_SUPPORT.mail;c.hidden=false}}
 function home(){if(window.__gkParty)window.__gkParty.leave();playing(false);clearInterval(timer);G=null;
  if(ONLINE&&!ME.tok&&!ME.guest){$('#dateChip').textContent=dk(today());curAlt=0;setAlt(0);$('#homeBtn').hidden=true;loginView();return}
  const ds=today();const done=store.get(dayKey(ds));const qs=daySet(ds);$('#dateChip').textContent=dk(ds);dayMax=qs.length*100*MPP;
@@ -620,7 +640,7 @@ function home(){if(window.__gkParty)window.__gkParty.leave();playing(false);clea
  <ul class="rules">${[100,85,60,30,15,10,0].map(p=>`<li><i style="background:${TIERS[p].c}">${p}</i><b>${p==100?'Guldkornet':TIERS[p].n}</b>&nbsp;– ${TIERS[p].d}</li>`).join('')}</ul></details>
  <div class="lh">Flere spil</div>
  <div class="modes" id="modes"><button class="mode m-party" id="partyBtn"><b>🎉 Party</b><span>Send bomben videre – spil mod vennerne</span></button><button class="mode m-rush" id="rushBtn"><b>⚡ Guldfeber</b><span>60 sekunder – find så mange svar du kan</span></button><button class="mode m-hl" id="hlBtn"><b>▲▼ Op eller ned</b><span>Flere eller færre indbyggere? Bornholm mod Danmark</span></button><button class="mode m-pr" id="pr"><b>📝 Øvespil</b><span>Egne øvespørgsmål – aldrig dagens</span></button></div>
- <div id="leagueBox"></div>`;
+ <div id="leagueBox"></div>${supportHtml('home')}`;
  if($('#startBtn'))$('#startBtn').onclick=()=>start(qs,ds,false);
  if($('#recapBtn'))$('#recapBtn').onclick=()=>recap(done,false);
  loadLB(ds,$('#lbbox'),done?done.total:null);$('#pr').onclick=practice;$('#partyBtn').onclick=()=>window.__gkParty&&window.__gkParty.open();$('#rushBtn').onclick=()=>window.__gkModes&&window.__gkModes.rush();$('#hlBtn').onclick=()=>window.__gkModes&&window.__gkModes.hl();if(window.__gkEcon)window.__gkEcon.homeHook(done)}
@@ -671,7 +691,7 @@ function recap(o,fresh){playing(false);dayMax=(o.n||o.res.length)*100*MPP;if(!fr
   <div class="rc-row"><span class="lab">Det sagde de fleste</span><span>${common.map(e=>`<span${me(e.name)}>${esc(e.name)}</span>`).join(' · ')}</span></div></section>`}).join('')}</div>
  ${ONLINE&&!o.practice?'<div class="lbbox" id="lbbox"></div>':''}
  <div id="econBox"></div>
- ${o.practice?'':`<div class="lh">Del med vennerne</div><div class="row"><button class="btn go" id="shareImg">📸 Del billede</button></div><pre class="share" id="shareTxt">${esc(shareText(o))}</pre>`}
+ ${o.practice?'':`<div class="lh">Del med vennerne</div><div class="row"><button class="btn go" id="shareImg">📸 Del billede</button></div><pre class="share" id="shareTxt">${esc(shareText(o))}</pre>${supportHtml('recap')}`}
  <div class="spacer"></div><div class="row">${o.practice?'<button class="btn" id="pr">Nyt øvespil</button>':'<button class="btn" id="cp">Kopiér resultat</button>'}<button class="btn go" id="hm">Til forsiden</button></div>`;
  if($('#cp'))$('#cp').onclick=async()=>{try{if(navigator.share&&mobile()){await navigator.share({text:shareText(o)});return}await navigator.clipboard.writeText(shareText(o));$('#cp').textContent='Kopieret!'}catch(e){const rr=document.createRange();rr.selectNodeContents($('#shareTxt'));const s=getSelection();s.removeAllRanges();s.addRange(rr);$('#cp').textContent='Markeret – kopiér teksten'}};
  if($('#pr'))$('#pr').onclick=practice;
@@ -954,6 +974,12 @@ const m=location.hash.match(/^#party=([A-Za-z]{4})$/);if(m)setTimeout(()=>open(m
 .sheet{position:fixed;inset:0;z-index:60;background:rgba(10,20,30,.6);display:flex;align-items:center;justify-content:center;padding:16px}
 .sheet .in{background:var(--card);border-radius:18px;padding:16px;max-width:420px;width:100%;display:grid;gap:10px;max-height:94vh;overflow:auto}.sheet img{width:100%;border-radius:12px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--card);padding:10px 16px;border-radius:12px;font-weight:800;animation:tierIn .3s}
+.support{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:light-dark(#fff8e1,#2b2410);border:1px solid light-dark(#f3d98b,#5a4a1a);margin-top:4px}
+.support .sp-ic{font-size:30px}.support div{flex:1;display:grid;gap:2px}.support small{color:var(--mute);line-height:1.35}
+.sp-line{text-align:center;margin:6px 0 0}.sp-line .lnk{font-weight:800}
+.sp-head{font-size:46px;text-align:center;line-height:1}
+.sheet a.btn{text-decoration:none;text-align:center}
+.sp-mp{display:flex;align-items:center;gap:10px;justify-content:center;background:var(--soft);border-radius:12px;padding:10px}.sp-mp b{font:700 22px Fredoka,sans-serif}
 </style>
 <script>
 {
