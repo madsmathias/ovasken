@@ -476,7 +476,7 @@ function applyExtras(list){if(!Array.isArray(list))return;const byId={};Q.forEac
 function judge(q,input){const n=norm(input);if(!n)return null;let best=null,bd=9;
  for(const e of q.all)for(const k of e.keys){if(k==n)return e;const tol=n.length>=9?2:n.length>=5?1:0;if(tol&&k.length>=4){const d=lev(k,n);if(d<=tol&&d<bd){bd=d;best=e}}}return best}
 
-/* ---------- dagens spørgsmål: 3-5 nye hver dag, gentages først når alle er brugt ---------- */
+/* ---------- dagens spørgsmål: 5 nye hver dag, gentages først når alle er brugt ---------- */
 /* To adskilte puljer:
    – DAGSPULJEN (spørgsmål uden o:1) bruges KUN som dagens spørgsmål.
    – ØVEPULJEN (o:1) bruges KUN i Øvespil, Party og Guldfeber.
@@ -484,6 +484,7 @@ function judge(q,input){const n=norm(input);if(!n)return null;let best=null,bd=9
 const FROZEN={'2026-12-09':['dkfilm','cykel','tvkanal','brand','spiller'],'2026-12-10':['liga','by5000','oe','fugl','julekalender'],'2026-12-11':['dyr','kommune','hca','haandbold']};
 const FREEZE_END='2026-12-11';
 const PIN={julemad:'2026-12-23'};
+const PERDAY=5; /* fra 12. dec. 2026: altid 5 spørgsmål om dagen */
 let _sched=null;
 function daySet(ds){const s0=dayNum(START),fe=dayNum(FREEZE_END);const d=Math.max(dayNum(ds),s0);
  const ix=id=>Q.findIndex(q=>q.id==id);
@@ -493,13 +494,18 @@ function daySet(ds){const s0=dayNum(START),fe=dayNum(FREEZE_END);const d=Math.ma
   /* Portion 0–3 blandes sammen (fra 12. dec. 2026). Fremtidige portioner (b:4 …) lægges bagerst. */
   const grp=i=>Math.max(3,Q[i].b||0);const batches=[...new Set(daily.map(grp))].sort((a,b)=>a-b);let order=[];
   batches.forEach(b=>{order=order.concat(shuffled(daily.filter(i=>grp(i)==b&&!used.has(Q[i].id)),901+b))});
-  /* Faste datoer: et spørgsmål kan låses til en bestemt dag (kun første runde) */
-  Object.entries(PIN).forEach(([id,ds])=>{const qi=Q.findIndex(q=>q.id==id);const at=order.indexOf(qi);if(at<0)return;order.splice(at,1);
-   let pos=0;for(let x=fe+1;x<dayNum(ds);x++)pos+=3+Math.floor(rng(x*31)()*3);order.splice(Math.min(pos,order.length),0,qi)});
-  _sched={order,daily,memo:{}}}
+  /* Faste datoer: låste spørgsmål (fx julemad) kommer KUN på deres dato og er taget ud af den almindelige rotation */
+  const pinIx=new Set(Object.keys(PIN).map(id=>Q.findIndex(q=>q.id==id)).filter(i=>i>=0));
+  order=order.filter(i=>!pinIx.has(i));const rot=daily.filter(i=>!pinIx.has(i));
+  const pinDay={};Object.entries(PIN).forEach(([id,ds])=>{const qi=Q.findIndex(q=>q.id==id);if(qi>=0)(pinDay[dayNum(ds)]=pinDay[dayNum(ds)]||[]).push(qi)});
+  _sched={order,daily:rot,pinDay,memo:{}}}
  const S=_sched;if(S.memo[d])return S.memo[d];
  let order=S.order,ptr=0,cycle=0,res=[];
- for(let x=fe+1;x<=d;x++){const n=3+Math.floor(rng(x*31)()*3);res=[];for(let k=0;k<n;k++){if(ptr>=order.length){cycle++;ptr=0;order=shuffled(S.daily,777+cycle*101)}res.push(order[ptr++])}}
+ for(let x=fe+1;x<=d;x++){const pins=S.pinDay[x]||[];res=[...pins];
+  while(res.length<PERDAY){if(ptr>=order.length){cycle++;ptr=0;order=shuffled(S.daily,777+cycle*101)}
+   /* aldrig det samme spørgsmål to gange samme dag (kan ske ved skift til en ny runde) */
+   if(res.includes(order[ptr])){const sw=order.findIndex((v,j)=>j>ptr&&!res.includes(v));if(sw>0){[order[ptr],order[sw]]=[order[sw],order[ptr]]}else{ptr++;continue}}
+   res.push(order[ptr++])}}
  S.memo[d]=res;return res}
 /* Trin og navne – ret navnene her. Point som i Krillion: 0, 10, 15, 30, 60, 85, 100 */
 const TIERS={100:{n:'Guldkornet',d:'det allersjældneste svar',c:'var(--t100)',e:'🌟'},85:{n:'Kælderfund',d:'et svar kun de færreste kender',c:'var(--t85)',e:'💎'},60:{n:'Nørdpoint',d:'et sjældent svar',c:'var(--t60)',e:'🤓'},30:{n:'Hverdagskost',d:'et ret almindeligt svar',c:'var(--t30)',e:'🍞'},15:{n:'Klassens ræv',d:'et snu svar, der teknisk set er rigtigt',c:'var(--t15)',e:'🦊'},10:{n:'Hele klassen sagde det samme',d:'det svar alle siger',c:'var(--t10)',e:'🐑'},0:{n:'Øv bøv',d:'intet gyldigt svar i tide',c:'var(--t0)',e:'💨'}};
@@ -704,7 +710,7 @@ function home(){if(window.__gkParty)window.__gkParty.leave();playing(false);clea
  ${done?`<ol class="qlist">${done.res.map(r=>{const q=Q.find(x=>x.id==r.qid);const T=tier(r.pts,r.timeout);return `<li><span>${esc(q?q.q:'')}</span><span class="chip" style="background:${T.c}">${r.pts}</span></li>`}).join('')}</ol>`
   :`<p class="hint" style="margin:0">🔒 ${qs.length} spørgsmål venter. De vises først, når du starter – så alle har lige vilkår.</p>`}
  <div class="stats3"><div><b>${best?fmtM(best):'–'}</b>din rekord</div><div><b>${st}</b>${st==1?'dag':'dage'} i træk</div><div><b>${Q.filter(q=>!q.o).length}</b>dagens-spørgsmål i puljen</div></div>
- <details class="how"><summary>Sådan spiller du</summary><p>Du får 3–5 spørgsmål. Skriv ét rigtigt svar til hvert – du har ${PER} sekunder, og forkerte svar bliver afvist, så du kan prøve igen. Jo sjældnere dit svar er, jo flere point. Mågen Pip flyver 1 meter op for hvert point – forbi Rundetårn, Himmelbjerget og Storebæltsbroen.</p>
+ <details class="how"><summary>Sådan spiller du</summary><p>Du får 5 spørgsmål hver dag. Skriv ét rigtigt svar til hvert – du har ${PER} sekunder, og forkerte svar bliver afvist, så du kan prøve igen. Jo sjældnere dit svar er, jo flere point. Mågen Pip flyver 1 meter op for hvert point – forbi Rundetårn, Himmelbjerget og Storebæltsbroen.</p>
  <ul class="rules">${[100,85,60,30,15,10,0].map(p=>`<li><i style="background:${TIERS[p].c}">${p}</i><b>${TIERS[p].e} ${p==100?'Guldkornet':TIERS[p].n}</b>&nbsp;– ${TIERS[p].d}</li>`).join('')}</ul></details>
  <div id="leagueBox"></div>${supportHtml('home')}`;
  if($('#startBtn'))$('#startBtn').onclick=()=>start(qs,ds,false);
