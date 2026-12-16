@@ -1177,7 +1177,7 @@ function supportOpen(){const d=document.createElement('div');d.className='sheet'
  <p class="hint" style="margin:0;text-align:center">Helt frivilligt – du får præcis det samme spil uanset hvad. Tak! 💛</p>
  <button class="btn" id="spX">Luk</button></div>`;
  document.body.appendChild(d);const close=()=>d.remove();d.onclick=e=>{if(e.target==d)close()};d.querySelector('#spX').onclick=close;
- const c=d.querySelector('#spCopy');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(mp);c.textContent='Kopieret!'}catch(e){c.textContent=mp}}}
+ const c=d.querySelector('#spCopy');if(c)c.onclick=async()=>{try{if(!await copyTxt(mp))throw 0;c.textContent='Kopieret!'}catch(e){c.textContent=mp}}}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-support]'))supportOpen()});
 if(GK_SUPPORT.mail){const c=document.querySelector('[data-contact]'),m=document.querySelector('[data-mail]');if(c&&m){m.textContent=GK_SUPPORT.mail;m.href='mailto:'+GK_SUPPORT.mail;c.hidden=false}}
 function home(){if(window.__gkParty)window.__gkParty.leave();playing(false);clearInterval(timer);G=null;
@@ -1274,7 +1274,7 @@ function chalForm(o){const box=$('#chalF');if(!box)return;const nm=store.get('gk
  box.innerHTML=`<form class="row nowrap" id="chalForm"><input class="inp" id="chalName" maxlength="20" placeholder="Dit navn" aria-label="Dit navn, som din ven ser" value="${esc(nm)}"><button class="btn go" type="submit">Send ▸</button></form><p class="hint" style="margin:0">Din ven ser dit navn og hvor dybt du gravede i dag.</p>`;
  $('#chalForm').onsubmit=async e=>{e.preventDefault();const n=$('#chalName').value.trim().slice(0,20);if(!n){$('#chalName').focus();return}store.set('gk:chalName',n);
   const txt=`⚔️ Jeg udfordrer dig i Guldkorn! Jeg gravede ${fmtM(o.total*MPP)} ned i dag. Kan du grave dybere? 👇\n${chalLink(o,n)}`;const b=e.submitter||$('#chalForm button');
-  try{if(navigator.share&&mobile()){await navigator.share({text:txt});return}await navigator.clipboard.writeText(txt);b.textContent='Kopieret!'}catch(_){box.insertAdjacentHTML('beforeend',`<pre class="share">${esc(txt)}</pre>`)}}}
+  try{if(navigator.share&&mobile()){await navigator.share({text:txt});return}if(!await copyTxt(txt))throw 0;b.textContent='Kopieret!'}catch(_){box.insertAdjacentHTML('beforeend',`<pre class="share">${esc(txt)}</pre>`)}}}
 function recap(o,fresh){playing(false);dayMax=(o.n||o.res.length)*100*MPP;if(!fresh){curAlt=0;setAlt(o.total*MPP)}showRecord();
  card.innerHTML=`<div class="kicker"><span>${o.ev?esc(EVNAME[o.ev]||'Særlig mine'):o.practice?'Øvespil færdigt':'Gennemgang af dagens spil'}</span><span>${o.ev||o.practice?'':'Nye spørgsmål om '+untilMidnight()}</span></div>
  <div class="big"><span class="pts">${o.total}</span><span class="yours">af ${o.res.length*100} mulige point · Muld nåede ${fmtM(o.total*MPP)}</span></div>
@@ -1288,35 +1288,31 @@ function recap(o,fresh){playing(false);dayMax=(o.n||o.res.length)*100*MPP;if(!fr
  <div id="econBox"></div>
  ${o.ev?`<div class="lh">Del med vennerne</div>${shareHtml(true)}<pre class="share" id="shareTxt">${esc(shareText(o))}</pre>`:o.practice?'':`${chalBox(o)}<div class="lh">Del med vennerne</div>${shareHtml(false)}<div id="chalF"></div><pre class="share" id="shareTxt">${esc(shareText(o))}</pre>${supportHtml('recap')}`}
  <div class="spacer"></div><div class="row">${o.practice?'<button class="btn" id="pr">Nyt øvespil</button>':'<button class="btn" id="cp">Kopiér resultat</button>'}<button class="btn go" id="hm">Til forsiden</button></div>`;
- if($('#cp'))$('#cp').onclick=async()=>{try{if(navigator.share&&mobile()){await navigator.share({text:shareText(o)});return}await navigator.clipboard.writeText(shareText(o));$('#cp').textContent='Kopieret!'}catch(e){const rr=document.createRange();rr.selectNodeContents($('#shareTxt'));const s=getSelection();s.removeAllRanges();s.addRange(rr);$('#cp').textContent='Markeret – kopiér teksten'}};
+ if($('#cp'))$('#cp').onclick=async()=>{try{if(navigator.share&&mobile()){await navigator.share({text:shareText(o)});return}if(!await copyTxt(shareText(o)))throw 0;$('#cp').textContent='Kopieret!'}catch(e){const rr=document.createRange();rr.selectNodeContents($('#shareTxt'));const s=getSelection();s.removeAllRanges();s.addRange(rr);$('#cp').textContent='Markeret – kopiér teksten'}};
  if($('#pr'))$('#pr').onclick=practice;if($('#chalBtn'))$('#chalBtn').onclick=()=>{$('#chalBtn').remove();chalForm(o);const i=$('#chalName');if(i)i.focus()};
  $('#hm').onclick=home;if(!o.ev)loadLB(o.ds,$('#lbbox'),o.total);bindShare(o);if(window.__gkEcon&&!o.ev)window.__gkEcon.recapHook(o,fresh);
  if(mobile())window.scrollTo({top:0,behavior:'smooth'})}
 
 /* ---------- Del med vennerne: Snapchat først ----------
-   »Del på Snapchat« bruger Snapchats Creative Kit (ingen nøgle nødvendig): Snapchat åbner med et Guldkorn-klistermærke
-   og et link til udfordringen. Klistermærket hentes fra <meta property="snapchat:sticker"> i toppen af siden. */
-const SNAP_SDK='https://sdk.snapkit.com/js/v1/create.js';
+   »Del på Snapchat« er et almindeligt link til Snapchats delefunktion (snapchat.com/share?link=…).
+   På mobilen åbner det Snapchat-appen med linket sat på – uden ekstra scripts. */
 function inApp(){return /Snapchat|Instagram|FBAN|FBAV|TikTok|musical_ly/i.test(navigator.userAgent)}
 function gkToast(msg){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
-function loadSnap(){if(loadSnap.p)return loadSnap.p;if(location.protocol!='https:'&&!window.__snapTest)return loadSnap.p=Promise.resolve(false);
- loadSnap.p=new Promise(res=>{if(window.snap&&snap.creativekit){res(true);return}const prev=window.snapKitInit;window.snapKitInit=()=>{try{prev&&prev()}catch(e){}res(true)};
-  const s=document.createElement('script');s.async=true;s.src=window.__snapTest||SNAP_SDK;s.id='snapkit-creative-kit-sdk';s.onerror=()=>res(false);document.head.appendChild(s);setTimeout(()=>res(!!(window.snap&&snap.creativekit)),7000)});return loadSnap.p}
-function snapArm(btn,url){btn.setAttribute('data-share-url',url);btn.classList.add('snapchat-share-button');
- if(window.snap&&snap.creativekit&&!btn.dataset.armed){try{snap.creativekit.initalizeShareButtons([btn]);btn.dataset.armed='1'}catch(e){}}}
-function shareHtml(ev){return `<div class="sharebox"><button class="btn snap" id="snapBtn"><span aria-hidden="true">👻</span> Del på Snapchat</button><div id="snapName"></div>
- <p class="hint" style="margin:6px 0 10px">Snapchat åbner med et Guldkorn-klistermærke og et link til ${ev?'spillet':'din udfordring'}. Tag et billede – fx af dit resultat – og send det til vennerne eller læg det på din historie.</p>
+const snapUrl=u=>'https://www.snapchat.com/share?link='+encodeURIComponent(u);
+/* kopiér tekst – virker også i Snapchats og Instagrams egen browser */
+function copyTxt(txt){let ok=false;try{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';document.body.appendChild(ta);ta.focus({preventScroll:true});ta.select();ta.setSelectionRange(0,txt.length);ok=document.execCommand('copy');ta.remove()}catch(e){}
+ if(ok)return Promise.resolve(true);if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(txt).then(()=>true,()=>false);return Promise.resolve(false)}
+/* hvis telefonen ikke vil kopiere: vis linket, så man selv kan holde fingeren på det */
+function linkBox(after,txt){const old=after.parentNode.querySelector('.linkbox');if(old)old.remove();const d=document.createElement('div');d.className='linkbox';
+ d.innerHTML=`<input class="inp" readonly aria-label="Link" value="${esc(txt)}"><small>Hold fingeren på linket og vælg <b>Kopiér</b>.</small>`;after.insertAdjacentElement('afterend',d);const i=d.querySelector('input');i.focus();i.select()}
+function shareHtml(ev){return `<div class="sharebox"><a class="btn snap" id="snapBtn" href="https://www.snapchat.com/" target="_blank" rel="noopener"><span aria-hidden="true">👻</span> Del på Snapchat</a><div id="snapName"></div>
+ <p class="hint" style="margin:6px 0 10px">Snapchat åbner, og linket til ${ev?'spillet':'din udfordring'} er allerede sat på. Tag et billede – fx et skærmbillede af dit resultat – og send det til vennerne eller læg det på din historie.</p>
  <div class="row"><button class="btn" id="shareImg">📸 Del billedet</button>${ev?'':'<button class="btn" id="chalBtn">⚔️ Udfordr en ven</button>'}</div></div>`}
 function bindShare(o){const sb=$('#snapBtn');if(!sb)return;const nm=()=>store.get('gk:chalName')||ME.user||'';
- const url=()=>o.ev||o.nyt?location.origin+location.pathname:chalLink(o,nm());
- const arm=()=>loadSnap().then(ok=>{if(ok)snapArm(sb,url())});if(o.ev||o.nyt||nm())arm();
- sb.onclick=async e=>{
-  if(!o.ev&&!o.nyt&&!nm()){e.preventDefault();const box=$('#snapName');box.innerHTML=`<form class="row nowrap" id="snapF"><input class="inp" id="snapN" maxlength="20" placeholder="Dit navn" aria-label="Dit navn, som vennerne ser"><button class="btn go" type="submit">OK ▸</button></form><p class="hint" style="margin:0">Vennerne ser dit navn og hvor dybt du gravede.</p>`;
-   $('#snapN').focus();$('#snapF').onsubmit=ev=>{ev.preventDefault();const n=$('#snapN').value.trim().slice(0,20);if(!n){$('#snapN').focus();return}store.set('gk:chalName',n);box.innerHTML='';sb.innerHTML='<span aria-hidden="true">👻</span> Åbn Snapchat';arm();sb.focus()};return}
-  if(sb.dataset.armed)return;
-  const u=url();const txt=o.nyt?o.nytText:o.ev?shareText(o):`⚔️ Jeg gravede ${fmtM(o.total*MPP)} ned i Guldkorn i dag. Kan du grave dybere? 👇\n${u}`;
-  try{if(navigator.share){await navigator.share({text:txt});return}}catch(_){return}
-  try{await navigator.clipboard.writeText(txt);gkToast('Teksten og linket er kopieret – sæt det ind i Snapchat')}catch(_){gkToast('Kunne ikke åbne Snapchat herfra')}};
+ const url=()=>o.ev||o.nyt?location.origin+location.pathname:chalLink(o,nm());const upd=()=>{sb.href=snapUrl(url())};upd();
+ sb.onclick=e=>{if(o.ev||o.nyt||nm())return;e.preventDefault();const box=$('#snapName');
+  box.innerHTML=`<form class="row nowrap" id="snapF"><input class="inp" id="snapN" maxlength="20" placeholder="Dit navn" aria-label="Dit navn, som vennerne ser"><button class="btn go" type="submit">OK ▸</button></form><p class="hint" style="margin:0">Vennerne ser dit navn og hvor dybt du gravede.</p>`;
+  $('#snapN').focus();$('#snapF').onsubmit=ev=>{ev.preventDefault();const n=$('#snapN').value.trim().slice(0,20);if(!n){$('#snapN').focus();return}store.set('gk:chalName',n);box.innerHTML='';upd();sb.innerHTML='<span aria-hidden="true">👻</span> Åbn Snapchat';sb.focus()}};
  const ib=$('#shareImg');if(ib)ib.onclick=()=>shareImage(o)}
 async function shareImage(o){const btn=$('#shareImg');const lab=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Laver billede …'}
  try{const blob=await (o.nyt?o.nytCard():window.__gkEcon.card(o));const file=new File([blob],'guldkorn-'+(o.ds||'resultat')+'.png',{type:'image/png'});
@@ -1329,7 +1325,7 @@ function imgSheet(url,name){const d=document.createElement('div');d.className='s
  <ol class="steps"><li><b>Hold fingeren på billedet</b> og vælg <b>Arkivér billede</b> (eller <b>Gem billede</b>).</li><li>Åbn <b>Snapchat</b> og tryk på <b>billed-ikonet</b> ved siden af udløserknappen. Vælg billedet under <b>Kamerarulle</b>.</li><li>Tryk på <b>📎</b> og sæt linket ind, så vennerne kan spille med.</li></ol>
  <div class="row"><a class="btn go" href="${url}" download="${name}">Download</a><button class="btn" id="shCopy">Kopiér link</button><button class="btn" id="shX">Luk</button></div></div>`;document.body.appendChild(d);
  const close=()=>{d.remove();URL.revokeObjectURL(url)};d.querySelector('#shX').onclick=close;d.onclick=e=>{if(e.target==d)close()};
- d.querySelector('#shCopy').onclick=async e=>{try{await navigator.clipboard.writeText(location.origin+location.pathname);e.currentTarget.textContent='Kopieret!'}catch(_){}}}
+ d.querySelector('#shCopy').onclick=async e=>{const b=e.currentTarget,u=location.origin+location.pathname;if(await copyTxt(u))b.textContent='✓ Kopieret!';else linkBox(b.parentNode,u)}}
 
 $('#homeBtn').onclick=home;$('#kornBtn').onclick=()=>window.__gkEcon&&window.__gkEcon.shop();$('#logoBtn').onclick=()=>{if(!document.body.classList.contains('playing'))home()};
 function setDayMax(v){dayMax=v}
@@ -1572,7 +1568,7 @@ function render(){if(!room)return;const P=S;playing(!!P&&(P.phase=='playing'||P.
    <div class="row"><button class="btn go bigbtn" id="pGo"${n<2?' disabled':''}>${n<2?'Venter på mindst 2 spillere':'Start spillet ▸'}</button></div>`
    :`<p class="hint">Tid pr. tur: <b>${P.secs||20} sekunder</b>. Venter på, at værten starter spillet …</p>`}
   <div class="spacer"></div><button class="btn" id="pLv">Forlad rummet</button>`;
-  $('#pShare').onclick=async e=>{const b=e.currentTarget;const txt=`Spil Dynamit Party med mig i Guldkorn! Kode: ${room}\n${link}`;try{if(navigator.share){await navigator.share({text:txt});return}await navigator.clipboard.writeText(txt);b.textContent='Link kopieret!'}catch(_){b.textContent='Kode: '+room}};
+  $('#pShare').onclick=async e=>{const b=e.currentTarget;const txt=`Spil Dynamit Party med mig i Guldkorn! Kode: ${room}\n${link}`;try{if(navigator.share){await navigator.share({text:txt});return}if(!await copyTxt(txt))throw 0;b.textContent='Link kopieret!'}catch(_){b.textContent='Kode: '+room}};
   if(isHost){$('#pSecs').onchange=e=>{S.secs=+e.target.value;broadcast()};$('#pSet').onchange=e=>{S.set=e.target.value;broadcast()};$('#pGo').onclick=hostStart}
   $('#pLv').onclick=()=>{if(isHost&&T)T.send('closed',{});leave();open()};return}
  const q=Q[P.qi]||{q:''};const meP=P.players.find(p=>p.id==myId);const turnP=P.players.find(p=>p.id==P.turn);const mine=P.phase=='playing'&&P.turn==myId;
@@ -1937,7 +1933,7 @@ function drawLeagues(L){const box=$('#leagueBox');if(!box)return;
   <div class="row"><button class="btn small" data-share="${esc(l.code)}" data-name="${esc(l.name)}">Inviter</button><button class="lnk" data-leave="${esc(l.code)}">Forlad</button></div></div>`}).join('')}
  <div class="row"><button class="btn small" id="lgNew">＋ Opret liga</button><button class="btn small" id="lgJoin">Deltag med kode</button></div><div id="lgForm"></div>`;
  box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{lgMode=b.dataset.m;drawLeagues(L)});
- box.querySelectorAll('[data-share]').forEach(b=>b.onclick=async()=>{const t=`Kom med i min Guldkorn-liga »${b.dataset.name}«! Kode: ${b.dataset.share}\n${location.origin+location.pathname}#liga=${b.dataset.share}`;try{if(navigator.share){await navigator.share({text:t});return}await navigator.clipboard.writeText(t);b.textContent='Kopieret!'}catch(e){b.textContent='Kode: '+b.dataset.share}});
+ box.querySelectorAll('[data-share]').forEach(b=>b.onclick=async()=>{const t=`Kom med i min Guldkorn-liga »${b.dataset.name}«! Kode: ${b.dataset.share}\n${location.origin+location.pathname}#liga=${b.dataset.share}`;try{if(navigator.share){await navigator.share({text:t});return}if(!await copyTxt(t))throw 0;b.textContent='Kopieret!'}catch(e){b.textContent='Kode: '+b.dataset.share}});
  box.querySelectorAll('[data-leave]').forEach(b=>b.onclick=()=>{if(b.dataset.sure){api('gk_league_leave',{p_token:ME.tok,p_code:b.dataset.leave}).then(leagues).catch(leagues)}else{b.dataset.sure=1;b.textContent='Tryk igen for at forlade'}});
  const form=(label,ph,max,go,fn)=>{$('#lgForm').innerHTML=`<form class="row nowrap" id="lgF"><input class="inp" id="lgIn" placeholder="${ph}" maxlength="${max}" aria-label="${label}" autocomplete="off"><button class="btn go small" type="submit">${go}</button></form><p class="msg" id="lgMsg" role="alert"></p>`;$('#lgIn').focus();
   $('#lgF').onsubmit=async e=>{e.preventDefault();const v=$('#lgIn').value.trim();if(!v)return;try{const r=await fn(v);if(!r||r.error){$('#lgMsg').textContent=(r&&r.error)||'Noget gik galt';return}leagues();toast(`Du er med i »${r.name}«`)}catch(err){$('#lgMsg').textContent='Kunne ikke nå serveren'}}};
@@ -2058,6 +2054,12 @@ if($('#streakBox'))homeHook(store.get(dayKey(today())));
 .nytform .inp{flex:1}
 .nytchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .nytchips span{background:var(--soft);border:2px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:800}
+.ideas{background:var(--soft);border:2px dashed var(--line);border-radius:14px;padding:10px 12px}
+.ideas .ih{margin:0 0 6px;font-weight:800}
+.nytchips.idea{margin:0 0 4px}
+.nytchips.idea button{all:unset;cursor:pointer;background:var(--card,#fff);border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;font-size:15px}
+.nytchips.idea button:hover,.nytchips.idea button:focus-visible{border-color:#f2c14e;outline:none}
+.linkbtn{all:unset;cursor:pointer;font-weight:800;color:var(--accent,#b5651d);text-decoration:underline;font-size:14px}
 .nytres{display:grid;gap:8px;margin:12px 0}
 .nytc{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--soft);border:2px solid var(--line);opacity:0;transform:translateY(10px) scale(.98);transition:opacity .45s,transform .45s}
 .nytc.on{opacity:1;transform:none}
@@ -2076,6 +2078,8 @@ if($('#streakBox'))homeHook(store.get(dayKey(today())));
 .btn.snap:hover{filter:brightness(.96)}
 .sharebox .row .btn{flex:1}
 .sheet ol.steps{margin:0;padding-left:22px;display:grid;gap:6px;font-size:15px}
+.linkbox{display:grid;gap:4px;margin-top:8px}.linkbox .inp{font-size:16px;width:100%}.linkbox small{color:var(--mute)}
+a.btn.snap{display:block;text-align:center;text-decoration:none}
 .warnapp{background:#fff3bf;color:#5c3c00;border-radius:10px;padding:8px 10px;margin:0;font-size:14px}
 </style>
 <script>
@@ -2129,11 +2133,14 @@ function draw(fresh){const s=nytState();const mine=(store.get(NYT.key)||{}).word
   card.innerHTML=`${head}<h2 class="q">Hvilke ord siger Kongen i sin nytårstale?</h2>
   <p class="lead" style="font-size:16px">Vælg 5 ord, du tror Kong Frederik siger, når han holder nytårstale den 31. december kl. 18. Siger han ordet, får du point – og jo færre der har valgt det samme ord, jo flere point.</p>
   <form class="nytform" id="nytF" autocomplete="off">${[0,1,2,3,4].map(i=>`<label><i>${i+1}</i><input class="inp" id="nw${i}" maxlength="24" value="${esc(mine[i]||'')}" aria-label="Ord nummer ${i+1}" autocapitalize="off" autocorrect="off" spellcheck="false"></label>`).join('')}
+  <div class="ideas"><p class="ih">Brug for idéer? Tryk på et ord for at sætte det ind</p><div class="nytchips idea" id="nytIdeas"></div>
+  <button class="linkbtn" id="nytMore" type="button">↻ Vis andre idéer</button>
+  <p class="hint" style="margin:4px 0 0">Tænk på årets store begivenheder, kongefamilien, steder i riget og de ord, Kongen plejer at bruge. Husk: ord, som mange vælger, giver færre point – så et overraskende ord kan betale sig.</p></div>
   <p class="msg" id="nytMsg" role="alert"></p><button class="btn go bigbtn" type="submit">${mine.length?'Gem ændringer':'Gem mine 5 ord'} ▸</button></form>
   <p class="hint">Ét ord pr. felt. Bøjninger tæller med: vælger du »drone«, tæller »droner« og »dronerne« også. Sammensatte ord tæller ikke. Du kan ændre dine ord frem til kl. 18 nytårsaften${ONLINE?'':' – men resultatet kræver, at spillet er online'}.</p>
   <details class="how"><summary>Sådan gives point</summary><ul class="rules">${PTXT.map(([p,t])=>`<li><i style="background:${TIERS[p].c}">${p}</i>${findSVG(p,26)}<b>Kongen sagde det</b>&nbsp;– ${t}</li>`).join('')}<li><i style="background:${TIERS[0].c}">0</i>${findSVG(0,26)}<b>Kun sten</b>&nbsp;– Kongen sagde ikke ordet</li></ul></details>
   <div class="spacer"></div><button class="btn" id="nBack">Til forsiden</button>`;
-  $('#nytF').onsubmit=save;$('#nBack').onclick=GK.home;if(fresh&&!mine.length){const f=$('#nw0');if(f)f.focus({preventScroll:true})}
+  $('#nytF').onsubmit=save;$('#nBack').onclick=GK.home;ideas();if(fresh&&!mine.length){const f=$('#nw0');if(f)f.focus({preventScroll:true})}
   poll=setInterval(()=>{const c=card.querySelector('.cd');if(!c||!document.contains(c)){clearInterval(poll);return}if(now()>=NYT.lock){draw()}else c.textContent='Låses om '+untilLock()},20000);return}
  if(s=='locked'){
   card.innerHTML=`${head}<h2 class="q">Ordene er låst 🔒</h2>
@@ -2143,6 +2150,18 @@ function draw(fresh){const s=nytState();const mine=(store.get(NYT.key)||{}).word
   $('#nBack').onclick=GK.home;$('#nChk').onclick=async e=>{e.currentTarget.textContent='Tjekker …';const r=await fetchRes();if(r&&r.ready)draw(true);else{const b=$('#nChk');if(b)b.textContent='Ikke klar endnu – tjek igen'}};
   poll=setInterval(async()=>{if(!document.contains($('#nChk'))){clearInterval(poll);return}const r=await fetchRes();if(r&&r.ready)draw(true)},60000);return}
  result(store.get(NYT.key+':res'),fresh)}
+/* idé-ord: hver spiller ser sine egne 10 ad gangen, så ikke alle vælger de samme */
+const IDEAS=['Danmark','Grønland','Færøerne','Rigsfællesskabet','Fællesskab','Sammenhold','Tak','Håb','Tryghed','Frihed','Fred','Krig','Ukraine','Europa','Forsvaret','Soldater','Beredskab','Demokrati','Ansvar','Børn','Unge','Ældre','Familie','Dronningen','Kronprinsen','Prinsesse','Margrethe','Sundhed','Ensomhed','Skærme','Klima','Naturen','Landbruget','Bornholm','Østersøen','Arktis','NATO','Valget','Folketinget','Grundloven','Frivillige','Foreninger','Sport','Gud','Kærlighed','Mod','Tillid','Hverdagen','Sammen','Verden','Uro','Venskab','Generationer','Sproget','Kulturen','Dannebrog','Kongeskibet','Sygeplejersker','Lærere','Politiet','Droner','Teknologi','Kunstig','Fremtiden','Nytår','Glæde','Omsorg','Respekt','Fællesskabet','Hjem','Taknemmelighed'];
+let ideaN=0,lastIn=null;
+function ideas(){const box=$('#nytIdeas');if(!box)return;const seed=[...devId()].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)+ideaN*977;
+ const R=GK.rng?GK.rng(seed):Math.random;const L=IDEAS.slice();for(let i=L.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[L[i],L[j]]=[L[j],L[i]]}
+ const taken=new Set([0,1,2,3,4].map(i=>nkey($('#nw'+i).value)));
+ box.innerHTML=L.filter(w=>!taken.has(nkey(w))).slice(0,10).map(w=>`<button type="button" data-w="${esc(w)}">${esc(w)}</button>`).join('');
+ box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const ins=[0,1,2,3,4].map(i=>$('#nw'+i));
+  const tgt=(lastIn&&!lastIn.value.trim()&&lastIn)||ins.find(i=>!i.value.trim())||lastIn||ins[4];tgt.value=b.dataset.w;b.remove();$('#nytMsg').textContent='';
+  const next=ins.find(i=>!i.value.trim());lastIn=next||tgt;if(!box.children.length)ideas()});
+ [0,1,2,3,4].forEach(i=>{const el=$('#nw'+i);el.onfocus=()=>{lastIn=el}});
+ const m=$('#nytMore');if(m)m.onclick=()=>{ideaN++;ideas()}}
 async function save(e){e.preventDefault();const raw=[0,1,2,3,4].map(i=>$('#nw'+i).value.trim()).filter(Boolean);const msg=$('#nytMsg');
  if(raw.some(w=>/\s/.test(w))){msg.textContent='Kun ét ord pr. felt – uden mellemrum.';return}
  if(raw.some(w=>nkey(w).length<2)){msg.textContent='Et af ordene er for kort eller har ingen bogstaver.';return}
@@ -2299,7 +2318,7 @@ function P_bind(q){
   try{for(let i=0;i<fresh.length;i+=200){added+=await addAnswers(q.id,fresh.slice(i,i+200),+$('#addP').value)}$('#addTa').value='';drawList();$('#addMsg').textContent=`✓ ${added} nye svar tilføjet.`}
   catch(err){$('#addMsg').textContent=err.message=='Forkert kode'?'Forkert kode':'Kunne ikke gemme – prøv igen (har du kørt SQL-opdateringen?)';go.disabled=false}}}
 function dump(){return Q.map(q=>`# ${q.q} (${q.id}) – ${q.all.length} svar\n`+q.all.map((e,r)=>`${e.sly?'~':r+1}\t${e.pts}\t${e.name}${e.keys.length>1?'\t('+e.keys.slice(1).join(', ')+')':''}`).join('\n')).join('\n\n')}
-async function copy(txt,btn){const old=btn.textContent;try{await navigator.clipboard.writeText(txt);btn.textContent='Kopieret!'}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');btn.textContent='Kopieret!'}catch(_){btn.textContent='Kunne ikke kopiere'}ta.remove()}setTimeout(()=>btn.textContent=old,1600)}
+async function copy(txt,btn){const old=btn.textContent;try{if(!await copyTxt(txt))throw 0;btn.textContent='Kopieret!'}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');btn.textContent='Kopieret!'}catch(_){btn.textContent='Kunne ikke kopiere'}ta.remove()}setTimeout(()=>btn.textContent=old,1600)}
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function fetchAdmin(code){const r=await api('gk_admin',{p_code:code});if(!r||r.error)throw new Error((r&&r.error)||'fejl');return r}
 function showDev(){$('#dev').hidden=false;document.body.style.overflow='hidden';render();$('#dvClose').focus()}
