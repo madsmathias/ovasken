@@ -323,7 +323,15 @@ html:root body .dark{background:radial-gradient(circle at var(--px,50%) var(--py
 .foot{width:max-content;margin:10px auto 16px;background:color-mix(in srgb,var(--card) 90%,transparent);border-radius:999px;padding:4px 14px}
 /* liv i baggrunden */
 .drift{animation:drift 90s ease-in-out infinite alternate}@keyframes drift{from{transform:translateX(-70px)}to{transform:translateX(70px)}}
-.sail{animation:sail 60s ease-in-out infinite alternate}@keyframes sail{from{transform:translateX(-160px)}to{transform:translateX(180px)}}
+.sail{animation:sail 60s ease-in-out infinite alternate}
+#mwalk{transition:transform var(--wd,1.5s) linear}#mface{transition:transform .2s}
+#pip.walking #bob{animation:mstep .3s ease-in-out infinite alternate}@keyframes mstep{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-3px) rotate(2deg)}}
+.viking{animation:viking 95s linear infinite}@keyframes viking{from{transform:translateX(-420px)}to{transform:translateX(900px)}}
+.ferry{animation:ferry 130s linear infinite;animation-delay:-55s}@keyframes ferry{from{transform:translateX(1000px)}to{transform:translateX(-520px)}}
+.flag{transform-box:fill-box;transform-origin:0% 50%;animation:flagw 2.2s ease-in-out infinite alternate}@keyframes flagw{from{transform:skewY(-3deg) scaleX(1)}to{transform:skewY(3deg) scaleX(.93)}}
+.mill{transform-box:fill-box;transform-origin:center;animation:spin 16s linear infinite}
+.lhbeam{transform-box:fill-box;transform-origin:0% 50%;animation:lhb 5s ease-in-out infinite alternate}@keyframes lhb{from{opacity:.2;transform:scaleX(.6)}to{opacity:1;transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.viking,.ferry,.flag,.mill,.lhbeam{animation:none}}@keyframes sail{from{transform:translateX(-160px)}to{transform:translateX(180px)}}
 .wheel{transform-box:fill-box;transform-origin:center;animation:spin 8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .smoke circle{transform-box:fill-box;transform-origin:center;opacity:0;animation:smoke 3.6s ease-out infinite}.smoke circle:nth-child(2){animation-delay:1.2s}.smoke circle:nth-child(3){animation-delay:2.4s}
 @keyframes smoke{0%{transform:translate(0,8px) scale(.5);opacity:0}30%{opacity:.75}100%{transform:translate(10px,-24px) scale(1.5);opacity:0}}
@@ -900,9 +908,27 @@ function drawSky(){const s=$('#skySvg');const R=rng(4242);
  g+=`<path d="M${XL} ${GROUND-30} Q ${XL+80} ${GROUND-52} ${XL+170} ${GROUND-34} ${[...Array(12)].map((_,i)=>`T ${XL+170+(i+1)*130} ${GROUND-28-((i*37)%14)}`).join(' ')} V ${GROUND} H ${XL}Z" fill="url(#farg)"/>`;
  g+=`<path d="M${XL} ${GROUND-8} Q ${XL+120} ${GROUND-30} ${XL+210} ${GROUND-10} ${[...Array(14)].map((_,i)=>`T ${XL+210+(i+1)*110} ${GROUND-8-((i*29)%8)}`).join(' ')} V ${GROUND} H ${XL}Z" fill="url(#hillg)"/>`;
  g+=`<path d="M${XL} ${GROUND-3} ${[...Array(Math.ceil(WL/8)+1)].map((_,i)=>`L ${XL+i*8} ${(GROUND-3-R()*5).toFixed(1)}`).join(' ')} L ${XL+WL} ${GROUND+4} H ${XL}Z" fill="#4f9a35"/>`;
+ /* ---- danske ting: kridtklinter, fyrtårn, mølle, køer, skibe på havet ---- */
+ g+=`<g aria-hidden="true">`;
+ /* hvide kridtklinter langt ude til højre (som Møns Klint) */
+ g+=`<path d="M560 ${GROUND-26} C600 ${GROUND-70} 650 ${GROUND-82} 700 ${GROUND-78} C760 ${GROUND-74} 820 ${GROUND-60} 860 ${GROUND-26} Z" fill="#f4f1ea"/><path d="M560 ${GROUND-26} C600 ${GROUND-70} 650 ${GROUND-82} 700 ${GROUND-78} C760 ${GROUND-74} 820 ${GROUND-60} 860 ${GROUND-26}" fill="none" stroke="#6fa85a" stroke-width="7"/>${[600,628,660,700,742,780,812].map((x,i)=>`<path d="M${x} ${GROUND-60+((i*7)%14)} l${3+i%3} 30" stroke="#d9d3c6" stroke-width="2" opacity=".8"/>`).join('')}`;
+ /* fyrtårn på en klippe til venstre (som Hammeren Fyr) */
+ g+=`<g transform="translate(-230 ${GROUND-26})"><path d="M-22 4 Q-10 -6 0 -4 Q12 -8 24 4Z" fill="#8c8a86"/><path d="M-6 0 L-4 -40 H4 L6 0Z" fill="#fff"/><path d="M-5.6 -9 H5.6 L5.3 -15 H-5.3Z M-4.8 -25 H4.8 L4.6 -31 H-4.6Z" fill="#c8102e"/><rect x="-5" y="-47" width="10" height="7" fill="#2f2f36"/><circle cx="0" cy="-43.5" r="2.4" fill="#ffe27a"/><path d="M-6 -47 L0 -53 L6 -47Z" fill="#c8102e"/><g class="lhbeam"><path d="M0 -43.5 L70 -56 L70 -31Z" fill="#fff3b0" opacity=".35"/></g></g>`;
+ /* stubmølle på bakken */
+ g+=`<g transform="translate(-70 ${GROUND-24})"><path d="M-8 0 L-5 -22 H5 L8 0Z" fill="#8a5a34"/><path d="M-9 -22 H9 L0 -32Z" fill="#5a3a1e"/><rect x="-2" y="-9" width="4" height="9" fill="#3a2614"/><g class="mill"><path d="M0 -50 V2 M-26 -24 H26" stroke="#6b4a2a" stroke-width="2"/><path d="M1 -50 h6 v22 h-6Z M-1 2 h-6 v-22 h6Z M-26 -23 v6 h22 v-6Z M26 -25 v-6 h-22 v6Z" fill="#f1ece0" opacity=".95"/></g><circle cx="0" cy="-24" r="2.2" fill="#3a2614"/></g>`;
+ /* køer på marken */
+ const cow=(x,s,f)=>`<g transform="translate(${x} ${GROUND-11}) scale(${f?-s:s} ${s})"><ellipse cx="0" cy="-5" rx="8" ry="4.4" fill="#fbfbf8"/><path d="M-4 -8 q3 -1 4 2 q-1 3 -4 2Z M2 -4 q3 -1 4 1 q-2 3 -4 1Z" fill="#26221f"/><rect x="-6" y="-2" width="1.6" height="4.5" fill="#3a3330"/><rect x="4.6" y="-2" width="1.6" height="4.5" fill="#3a3330"/><ellipse cx="9" cy="-6" rx="3.2" ry="2.4" fill="#fbfbf8"/><ellipse cx="10.8" cy="-5" rx="1.4" ry="1.1" fill="#e8a7a0"/><circle cx="8.6" cy="-7" r=".7" fill="#26221f"/><path d="M-8 -6 q-3 2 -2 6" stroke="#3a3330" stroke-width="1" fill="none"/></g>`;
+ g+=cow(395,1,false)+cow(432,.9,true)+cow(-150,.9,false)+cow(470,.8,false);
+ /* vikingeskib og færge sejler forbi ude på havet */
+ g+=`<g class="viking"><g transform="translate(0 ${GROUND-33})"><path d="M-24 0 Q0 8 24 0 L28 -6 Q31 -12 26 -14 Q28 -8 22 -4 L-22 -4 Q-28 -8 -26 -14 Q-31 -12 -28 -6Z" fill="#6b4024"/><path d="M26 -14 q3 -3 6 -1 q-2 1 -3 3Z" fill="#6b4024"/>${[-17,-10,-3,4,11,18].map((x,i)=>`<circle cx="${x}" cy="-4" r="2.6" fill="${i%2?'#b8322a':'#d9a441'}" stroke="#4a2f18" stroke-width=".6"/>`).join('')}<path d="M0 -5 V-34" stroke="#4a2f18" stroke-width="1.6"/><path d="M-13 -32 H13 L14 -10 H-14Z" fill="#f4efe3"/><path d="M-9 -32 h5 l.4 22 h-5.8Z M3 -32 h5 l.7 22 h-5.8Z" fill="#b8322a"/><path d="M-26 2 h52" stroke="#d8eefa" stroke-width="1" opacity=".7"/></g></g>`;
+ g+=`<g class="ferry"><g transform="translate(0 ${GROUND-37}) scale(.85)"><path d="M-34 -6 H30 L26 0 H-30Z" fill="#26364d"/><path d="M-32 -6 H28 L22 -14 H-26Z" fill="#f4f6f8"/><path d="M-18 -14 H14 L10 -20 H-14Z" fill="#f4f6f8"/><path d="M-33 -6.5 H29" stroke="#1f6fb2" stroke-width="1.6"/>${[-22,-16,-10,-4,2,8,14].map(x=>`<rect x="${x}" y="-12" width="3.4" height="2.4" fill="#3d5a7a"/>`).join('')}<rect x="-2" y="-27" width="7" height="8" fill="#c8102e"/><g class="smoke"><circle cx="2" cy="-31" r="3" fill="#fff" opacity=".6"/><circle cx="6" cy="-37" r="4" fill="#fff" opacity=".4"/></g></g></g>`;
+ g+=`</g>`;
  /* et Bornholm-hus og en rundkirke, malet med lys fra højre */
  g+=`<g transform="translate(40 ${GROUND-8})"><rect x="34" y="-50" width="7" height="16" fill="#8e3520"/><g class="smoke"><circle cx="37" cy="-54" r="4" fill="#fff" opacity=".7"/><circle cx="40" cy="-62" r="5.5" fill="#fff" opacity=".5"/><circle cx="36" cy="-72" r="7" fill="#fff" opacity=".3"/></g><rect x="0" y="-26" width="46" height="26" fill="#f2d16b"/><rect x="32" y="-26" width="14" height="26" fill="#d9b553"/><path d="M-4 -26 L23 -44 L50 -26Z" fill="url(#roofg)"/><rect x="18" y="-14" width="9" height="14" fill="#6b3f22"/><rect x="6" y="-20" width="8" height="7" fill="#cfe6f5" stroke="#fff" stroke-width="1.2"/></g>`;
  g+=`<g transform="translate(330 ${GROUND-8})"><ellipse cx="0" cy="0" rx="22" ry="4" fill="#3d6b2c" opacity=".5"/><rect x="-20" y="-36" width="40" height="36" rx="3" fill="url(#wallg)"/><path d="M-23 -35 Q0 -42 23 -35 L 0 -66Z" fill="#2f2f36"/><path d="M0 -66 L 23 -35 Q 12 -39 0 -40Z" fill="#1d1d22"/><path d="M-4 0 v-12 a4 4 0 0 1 8 0 v12Z" fill="#6b3f22"/><rect x="-14" y="-28" width="4" height="8" rx="2" fill="#2f2f36"/><rect x="10" y="-28" width="4" height="8" rx="2" fill="#2f2f36"/></g>`;
+ /* Dannebrog ved huset og en ladcykel ved kirken */
+ g+=`<g transform="translate(140 ${GROUND-8})" aria-hidden="true"><path d="M0 2 V-62" stroke="#e9e6df" stroke-width="2.4"/><path d="M0 2 V-62" stroke="#b9b5ac" stroke-width=".8" transform="translate(.8 0)"/><circle cx="0" cy="-63.5" r="2" fill="#d6b24a"/><g class="flag"><path d="M1 -61 C9 -63 17 -59 26 -61 V-45 C17 -43 9 -47 1 -45Z" fill="#c8102e"/><path d="M9 -62 C9 -57 9 -51 9 -46" stroke="#fff" stroke-width="2.6" fill="none"/><path d="M1 -53.2 C9 -55 17 -51 26 -53" stroke="#fff" stroke-width="2.6" fill="none"/></g></g>`;
+ g+=`<g transform="translate(276 ${GROUND-6})" aria-hidden="true"><circle cx="-11" cy="0" r="5" fill="none" stroke="#2f2f36" stroke-width="1.6"/><circle cx="12" cy="0" r="5" fill="none" stroke="#2f2f36" stroke-width="1.6"/><path d="M-11 0 L-2 -9 H5 L12 0 M-2 -9 L1 0 M5 -9 L4 -14 H8" stroke="#2f2f36" stroke-width="1.5" fill="none"/><path d="M-21 -12 H-6 V-3 H-21Z" fill="#3f7a4e"/><path d="M-21 -12 H-6" stroke="#2e5c3a" stroke-width="1.4"/><path d="M-15 -14 q2 -4 5 -2" stroke="#e07a2f" stroke-width="2" fill="none"/></g>`;
  /* nedgangstårn over skakten */
  g+=`<g transform="translate(${PIPX} ${GROUND-6})"><path d="M-38 0 L-8 -78 M38 0 L8 -78 M-30 -22 H30 M-20 -50 H20 M-30 -22 L20 -50 M30 -22 L-20 -50" fill="none" stroke="#3a2614" stroke-width="7" stroke-linecap="round"/><path d="M-38 0 L-8 -78 M38 0 L8 -78 M-30 -22 H30 M-20 -50 H20 M-30 -22 L20 -50 M30 -22 L-20 -50" fill="none" stroke="#8a5a30" stroke-width="4.5" stroke-linecap="round"/><g class="wheel"><circle cx="0" cy="-80" r="11" fill="#5e5a63" stroke="#2d2a31" stroke-width="2"/><path d="M-9 -80 h18 M0 -89 v18 M-6.4 -86.4 l12.8 12.8 M6.4 -86.4 l-12.8 12.8" stroke="#c8c8d0" stroke-width="1.5"/><circle cx="0" cy="-80" r="4" fill="#d9d9e0"/></g><path d="M0 -69 V0" stroke="#3a3a3a" stroke-width="1"/></g>`;
  /* ---- under jorden: malet jord (tegnes én gang til et billede med penselstruktur) ---- */
@@ -949,7 +975,7 @@ function drawSky(){const s=$('#skySvg');const R=rng(4242);
  /* Muld (står fast – verden flytter sig) */
 /* muldvarpeskud: et hul bag Muld og en jordbunke foran, så han står på jorden i stedet for at svæve */
  g+=`<g id="mhole" aria-hidden="true"><ellipse cx="${PIPX+2}" cy="${GROUND-2}" rx="46" ry="7" fill="#1a110a" opacity=".35"/><ellipse cx="${PIPX-4}" cy="${GROUND-7}" rx="26" ry="5.5" fill="#120b06"/></g>`;
- g+=`<g id="pip" transform="translate(${PIPX} ${PIPY-PIPLIFT})"><g class="cracks" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-4 27 l-9 4 l-6 -1 l-10 5" /><path d="M5 27 l7 5 l9 -1 l8 5"/><path d="M0 27 l2 7 l-2 5"/></g><g id="bob"><g id="pipBody" transform="scale(.62)">`+PIPSVG+`</g></g><g class="dust">${[-26,-14,0,14,26].map((dx,i)=>`<circle cx="${dx}" cy="25" r="${5+(i%2)*2}" fill="#b9a78c" style="--dx:${dx*.9}px"/>`).join('')}</g></g>`;
+ g+=`<g id="pip" transform="translate(${PIPX} ${PIPY-PIPLIFT})"><g id="mwalk"><g id="mface"><g class="cracks" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-4 27 l-9 4 l-6 -1 l-10 5" /><path d="M5 27 l7 5 l9 -1 l8 5"/><path d="M0 27 l2 7 l-2 5"/></g><g id="bob"><g id="pipBody" transform="scale(.62)">`+PIPSVG+`</g></g><g class="dust">${[-26,-14,0,14,26].map((dx,i)=>`<circle cx="${dx}" cy="25" r="${5+(i%2)*2}" fill="#b9a78c" style="--dx:${dx*.9}px"/>`).join('')}</g></g></g></g>`;
  { const cx=PIPX,gy=GROUND;
  g+=`<g id="mhill" aria-hidden="true"><defs><linearGradient id="mhG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93693f"/><stop offset=".6" stop-color="#6e4a2a"/><stop offset="1" stop-color="#4f341e"/></linearGradient></defs><path d="M${cx-58} ${gy+1} C${cx-50} ${gy-8} ${cx-34} ${gy-11} ${cx-18} ${gy-9} C${cx-6} ${gy-8} ${cx+8} ${gy-8} ${cx+20} ${gy-10} C${cx+36} ${gy-12} ${cx+52} ${gy-7} ${cx+60} ${gy+1} Z" fill="url(#mhG)"/><path d="M${cx-46} ${gy-5} C${cx-32} ${gy-10} ${cx-14} ${gy-7} ${cx} ${gy-7} C${cx+16} ${gy-7} ${cx+34} ${gy-11} ${cx+48} ${gy-5}" fill="none" stroke="#b08559" stroke-width="2" stroke-linecap="round" opacity=".75"/>${[[-40,-3,2.8],[-26,-1,2.2],[-12,-4,2.6],[4,-2,3],[18,-5,2],[32,-2,2.6],[46,-1,2.2],[-50,-1,1.8],[26,0,2.2],[-4,0,2]].map(([dx,dy,r])=>`<circle cx="${cx+dx}" cy="${gy+dy}" r="${r}" fill="#3b2614" opacity=".5"/><circle cx="${cx+dx-.7}" cy="${gy+dy-.8}" r="${r*.45}" fill="#b98d5e" opacity=".6"/>`).join('')}${[[-66,-1,3.4],[68,-1,3],[-74,0,2.2],[76,0,2]].map(([dx,dy,r])=>`<ellipse cx="${cx+dx}" cy="${gy+dy}" rx="${r*1.4}" ry="${r}" fill="#6e4a2a"/>`).join('')}</g>`; }
  s.innerHTML=g;
@@ -1124,17 +1150,19 @@ const bestKey=()=>'gk:best'+(loggedIn()?':'+ME.user.toLowerCase():'');
 function remoteLog(q,input,hit,accepted){if(!ONLINE||!G)return;api('gk_log_answer',{p_token:ME.tok||'',p_day:G.ds,p_qid:q.id,p_input:input||'',p_match:hit?hit.name:null,p_pts:hit?hit.pts:0,p_accepted:!!accepted,p_practice:!!(G.practice||G.ev)}).catch(()=>{})}
 function setMe(tok,user){ME.tok=tok;ME.user=user;store.set('gk:tok',tok);store.set('gk:user',user);renderAcct();if(window.__gkEcon)window.__gkEcon.reload()}
 function renderAcct(){const a=$('#acct');if(!ONLINE){a.hidden=true;return}a.hidden=false;
- if(ME.tok){a.innerHTML=`<span>👤 <b></b></span><button class="lnk" id="logout">Log ud</button>`;a.querySelector('b').textContent=ME.user;
+ if(ME.tok){a.innerHTML=`<span>👤 <b></b></span><button class="lnk" id="newsBtn" aria-label="Mail og nyhedsbrev">📬</button><button class="lnk" id="logout">Log ud</button>`;$('#newsBtn').onclick=newsSheet;a.querySelector('b').textContent=ME.user;
   $('#logout').onclick=()=>{api('gk_logout',{p_token:ME.tok}).catch(()=>{});setMe(null,null);clearInterval(timer);G=null;intro()}}
  else{a.innerHTML=ME.guest?'<span>Spiller uden konto</span>':'';a.hidden=!ME.guest}}
 function loginView(){let mode='new';
  const draw=()=>{card.innerHTML=`<div class="kicker"><span>Velkommen til Guldkorn</span><span>Nye spørgsmål hver dag</span></div>
  <h2 class="q">${mode=='new'?'Opret en konto for at spille':'Log ind'}</h2>
- <p style="margin:0">Med en konto kan du se, hvor mange procent af dagens spillere du slog, og dine resultater følger dig. Vælg et brugernavn og en kode – du skal ikke bruge mail.</p>
+ <p style="margin:0">Med en konto kan du se, hvor mange procent af dagens spillere du slog, og dine resultater følger dig. Vælg et brugernavn og en kode – mail er frivillig.</p>
  <div class="seg" role="tablist"><button type="button" class="${mode=='new'?'on':''}" id="mNew">Opret konto</button><button type="button" class="${mode=='in'?'on':''}" id="mIn">Log ind</button></div>
  <form class="login" id="lf" autocomplete="on">
   <label>Brugernavn<input class="inp" id="lu" name="username" autocomplete="username" maxlength="20" required placeholder="3-20 tegn, fx PipFan99" autocapitalize="off" spellcheck="false"></label>
   <label>Kode<input class="inp" id="lp" name="password" type="password" autocomplete="${mode=='new'?'new-password':'current-password'}" minlength="4" maxlength="60" required placeholder="mindst 4 tegn"></label>
+  ${mode=='new'?`<label>Mail <small style="font-weight:600;color:var(--mute)">(frivillig)</small><input class="inp" id="lm" name="email" type="email" autocomplete="email" maxlength="120" placeholder="dig@eksempel.dk"></label>
+  <label class="chk"><input type="checkbox" id="lnews"><span>Ja tak til Guldkorns nyhedsbrev med nye spil og events – højst et par gange om måneden. Du kan altid afmelde dig.</span></label>`:''}
   <p class="msg" id="lmsg" role="alert"></p>
   <button class="btn go" type="submit" id="lgo">${mode=='new'?'Opret konto og spil':'Log ind'}</button>
  </form>
@@ -1144,11 +1172,22 @@ function loginView(){let mode='new';
  $('#guest').onclick=()=>{ME.guest=true;renderAcct();intro()};
  $('#lu').focus();
  $('#lf').onsubmit=async e=>{e.preventDefault();const u=$('#lu').value.trim(),p=$('#lp').value;const b=$('#lgo');b.disabled=true;$('#lmsg').textContent='';
+  const em=$('#lm')?$('#lm').value.trim():'',nw=!!($('#lnews')&&$('#lnews').checked);
+  if(mode=='new'&&nw&&!em){$('#lmsg').textContent='Skriv din mail for at få nyhedsbrevet – eller fjern fluebenet.';b.disabled=false;$('#lm').focus();return}
+  if(mode=='new'&&em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('#lmsg').textContent='Mailadressen ser forkert ud.';b.disabled=false;$('#lm').focus();return}
   try{const r=await api(mode=='new'?'gk_register':'gk_login',{p_user:u,p_pin:p});
    if(!r||r.error){$('#lmsg').textContent=(r&&r.error)||'Noget gik galt – prøv igen';b.disabled=false;return}
-   setMe(r.token,r.username);intro()}
+   setMe(r.token,r.username);if(mode=='new'&&em)api('gk_set_email',{p_token:r.token,p_email:em,p_news:nw}).catch(()=>{});intro()}
   catch(err){$('#lmsg').textContent='Kunne ikke nå serveren – tjek nettet og prøv igen';b.disabled=false}}};
  draw()}
+function newsSheet(){const d=document.createElement('div');d.className='sheet';
+ d.innerHTML=`<div class="in" role="dialog" aria-label="Mail og nyhedsbrev"><h3 style="margin:0">📬 Mail og nyhedsbrev</h3><p class="hint" style="margin:0">Få besked om nye spil, events som Nytårstale-minen og andre nyheder fra Guldkorn – højst et par gange om måneden. Din mail bruges kun til det og vises aldrig for andre.</p>
+ <form id="nf" class="login"><label>Mail<input class="inp" id="nm" type="email" autocomplete="email" maxlength="120" placeholder="dig@eksempel.dk"></label><label class="chk"><input type="checkbox" id="nn"><span>Ja tak til nyhedsbrevet</span></label><p class="msg" id="nmsg" role="alert"></p>
+ <div class="row"><button class="btn go" type="submit">Gem</button><button class="btn" type="button" id="nx2">Luk</button></div></form></div>`;document.body.appendChild(d);
+ const close=()=>d.remove();d.querySelector('#nx2').onclick=close;d.onclick=e=>{if(e.target==d)close()};
+ api('gk_get_email',{p_token:ME.tok}).then(r=>{if(r&&!r.error){d.querySelector('#nm').value=r.email||'';d.querySelector('#nn').checked=!!r.newsletter}}).catch(()=>{});
+ d.querySelector('#nf').onsubmit=async e=>{e.preventDefault();const m=d.querySelector('#nmsg');const r=await api('gk_set_email',{p_token:ME.tok,p_email:d.querySelector('#nm').value.trim(),p_news:d.querySelector('#nn').checked}).catch(()=>null);
+  if(!r||r.error){m.textContent=(r&&r.error)||'Kunne ikke gemme – prøv igen';return}gkToast(d.querySelector('#nn').checked?'📬 Du er tilmeldt nyhedsbrevet':'Gemt');close()}}
 function checkMe(){if(!loggedIn())return;api('gk_me',{p_token:ME.tok}).then(r=>{if(r&&r.error){setMe(null,null);if(!G)intro()}else if(r&&r.username&&r.username!==ME.user){setMe(ME.tok,r.username)}}).catch(()=>{})}
 let savePending=Promise.resolve();
 function loadLB(ds,box,total){if(!ONLINE||!box)return;
@@ -1172,7 +1211,7 @@ function dk(ds){const [yy,m,d]=ds.split('-').map(Number);return new Date(yy,m-1,
 function untilMidnight(){const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const s=(m-n)/1000;return Math.floor(s/3600)+' t '+Math.floor(s%3600/60)+' min'}
 function dots(){return `<div class="dots">${G.qs.map((q,i)=>{const r=G.res[i];return `<i class="${r?tier(r.pts,r.timeout).k:(i==G.i?'on':'')}"></i>`}).join('')}</div>`}
 const mobile=()=>matchMedia('(max-width:780px)').matches;
-function playing(on){document.body.classList.toggle('playing',on);document.body.classList.remove('onhome');$('#homeBtn').hidden=on;setView()}
+function playing(on){mReset();document.body.classList.toggle('playing',on);document.body.classList.remove('onhome');$('#homeBtn').hidden=on;setView()}
 function homeSky(){document.body.classList.add('onhome');$('#homeBtn').hidden=true;setView()}
 /* Kameraet: minen fylder hele skærmen. På forsiden står Muld ved overfladen midt på; under spillet hænger han over kortet (telefon) eller til højre for det (computer) */
 function viewParams(mode){const w=innerWidth,h=innerHeight,desk=w>=900;let s=Math.min(h/560,w/380);s=Math.max(s,w/WL);const vw=w/s,vh=h/s;
@@ -1183,8 +1222,19 @@ function setView(){const sv=$('#skySvg'),sky=$('#sky');if(!sv||!sky)return;const
  if(paintRange&&(v.x0<paintRange[0]||v.x0+v.vw>paintRange[1]))paintTerrain()}
 addEventListener('resize',()=>{clearTimeout(setView._t);setView._t=setTimeout(setView,150)});
 /* Muld hakker lidt i jorden, mens forsiden står åben */
-setInterval(()=>{const b=document.body;if(!b.classList.contains('onhome')||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const pip=$('#pip');if(!pip)return;
- pip.classList.remove('strike');void pip.getBoundingClientRect();pip.classList.add('strike');setTimeout(()=>chips(false),150);setTimeout(()=>pip.classList.remove('strike'),420)},3600);
+/* Statistik: et tilfældigt enheds-id (ingen navne/mails) sendes én gang om dagen, og igen når dagens spil er spillet */
+function gkDev(){let d=store.get('gk:dev');if(!d||!/^[a-z0-9]{12,40}$/.test(d)){d=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>(b%36).toString(36)).join('');store.set('gk:dev',d)}return d}
+function pingDay(played){if(!ONLINE)return;const d=today(),k='gk:ping:'+d+(played?':p':'');if(store.get(k))return;store.set(k,1);api('gk_ping',{p_token:ME.tok||'',p_dev:gkDev(),p_day:d,p_played:!!played}).catch(()=>store.set(k,null))}
+setTimeout(()=>pingDay(false),1500);
+/* Muld på forsiden: går en tur på græsset, vender sig og hakker i jorden, når han er hjemme ved bunken */
+const MW={x:0,busy:false};
+function mReset(){const w=$('#mwalk'),f=$('#mface'),pip=$('#pip');MW.x=0;MW.busy=false;clearTimeout(MW.t);if(pip)pip.classList.remove('walking');if(f)f.style.transform='';if(w){w.style.transition='none';w.style.transform='';void w.getBoundingClientRect();w.style.transition=''}}
+setInterval(()=>{const b=document.body;if(!b.classList.contains('onhome')||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const pip=$('#pip'),w=$('#mwalk'),f=$('#mface');if(!pip||!w||MW.busy)return;
+ const goHome=Math.abs(MW.x)>30&&Math.random()<.45;
+ if(goHome||Math.random()<.5){const to=goHome?0:Math.round(Math.random()*170-85);if(Math.abs(to-MW.x)<24)return;
+  f.style.transform=to<MW.x?'scaleX(-1)':'';const dur=Math.abs(to-MW.x)/34;w.style.setProperty('--wd',dur.toFixed(2)+'s');w.style.transform=`translateX(${to}px)`;pip.classList.add('walking');MW.busy=true;
+  MW.t=setTimeout(()=>{pip.classList.remove('walking');MW.x=to;MW.busy=false;if(to==0||Math.random()<.4)f.style.transform=''},dur*1000+60);return}
+ if(Math.abs(MW.x)<10){pip.classList.remove('strike');void pip.getBoundingClientRect();pip.classList.add('strike');setTimeout(()=>chips(false),150);setTimeout(()=>pip.classList.remove('strike'),420)}},3000);
 function intro(){home()}
 /* ---------- Støt spillet ---------- */
 const supportOn=()=>!!(GK_SUPPORT.link||GK_SUPPORT.mobilepay);
@@ -1214,7 +1264,7 @@ function home(){if(window.__gkParty)window.__gkParty.leave();playing(false);clea
  ${chalBox(done)}
  ${done?`<div class="doneday"><div class="emo" aria-label="Dine resultater">${done.res.map(r=>{const T=tier(r.pts,r.timeout);return `<span class="tb" style="background:${T.c}" title="${esc(T.f)} · ${r.pts} point">${T.svg(24)}</span>`}).join('')}</div><div><b>Muld gravede ${fmtM(done.total*MPP)} i dag</b><small>${done.total} point · nye spørgsmål om ${untilMidnight()}</small></div></div><button class="dig" id="recapBtn">Se dagens svar og guldkorn<small>Hvad sagde de andre?</small></button>`
   :`<button class="dig" id="startBtn">Start dagens spil ▸<small>${qs.length} nye spørgsmål${st>0?' · 🔥 '+st+(st==1?' dag':' dage')+' i træk':''}</small></button>`}
- <div class="mtiles"><button class="mtile t-party" id="partyBtn"><span class="mi" aria-hidden="true">🧨</span><b>Dynamit Party</b><small>Spil mod vennerne</small></button><button class="mtile t-pr" id="pr"><span class="mi" aria-hidden="true">📝</span><b>Øvespil</b><small>Øv dig frit</small></button></div>
+ <div class="mtiles"><button class="mtile t-party" id="partyBtn"><span class="mi" aria-hidden="true">🧨</span><b>Dynamit Party</b><small>Spil mod vennerne</small></button><button class="mtile t-pr${done?'':' locked'}" id="pr" aria-label="Øvespil${done?'':' – åbner når du har spillet dagens spil'}"><span class="mi" aria-hidden="true">${done?'📝':'🔒'}</span><b>Øvespil</b><small>${done?'Øv dig frit':'Åbner efter dagens spil'}</small></button></div>
  ${window.__gkEvents?window.__gkEvents.tiles():''}
  <div class="hlinks"><button data-hl="shop">⛏️ Graveudstyr</button><button data-hl="souv">🏺 Skattekammer</button><button data-hl="badges">🏅 Mærker</button><button data-hl="liga">🏆 Ligaer</button></div>
  </div></div>
@@ -1244,7 +1294,9 @@ function recentQ(){return store.get('gk:recentQ')||[]}
 function markQ(ids){const r=recentQ().filter(x=>!ids.includes(x));store.set('gk:recentQ',r.concat(ids).slice(-80))}
 function freshOrder(pool){const r=recentQ();const rk=i=>r.indexOf(Q[i].id);const sh=shuffled(pool,Date.now()%1e9);
  return sh.filter(i=>rk(i)<0).concat(sh.filter(i=>rk(i)>=0).sort((a,b)=>rk(a)-rk(b)))}
-function practice(){const pool=pastPool();if(!pool.length)return;const qs=freshOrder(pool).slice(0,4);markQ(qs.map(i=>Q[i].id));start(qs,today(),true)}
+/* Øvespil åbner først når dagens spil er spillet, så dagens spil altid kommer først */
+function practice(){if(!store.get(dayKey(today()))){gkToast('🔒 Spil dagens spil først – så åbner Øvespil');const b=$('#startBtn');if(b){b.focus();b.classList.add('nudge');setTimeout(()=>b.classList.remove('nudge'),900)}return}
+ const pool=pastPool();if(!pool.length)return;const qs=freshOrder(pool).slice(0,4);markQ(qs.map(i=>Q[i].id));start(qs,today(),true)}
 function streak(){const f=x=>{const t=new Date(x*864e5);return t.getUTCFullYear()+'-'+pad(t.getUTCMonth()+1)+'-'+pad(t.getUTCDate())};const fr=(window.__gkFrozen&&window.__gkFrozen())||[];const pl=ds=>!!store.get(dayKey(ds))||fr.includes(ds);let d=dayNum(today()),n=0;if(!pl(f(d)))d--;while(n<999&&pl(f(d))){n++;d--}return n}
 const EVNAME={aar2026:'Året der gik 2026'};
 function start(qs,ds,practice,ev){G={qs,ds,practice,ev:ev||null,i:0,res:[],total:0};dayMax=qs.length*100*MPP;curAlt=0;setAlt(0);playing(true);ask()}
@@ -1278,7 +1330,7 @@ function reveal(q,r){const T=tier(r.pts,r.timeout);const last=G.i+1>=G.qs.length
 function countUp(el,to,ms){const t0=performance.now();(function s(t){const k=Math.min(1,(t-t0)/ms);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(s)})(t0)}
 function finish(){const out={ds:G.ds,res:G.res,total:G.total,practice:G.practice,ev:G.ev,n:G.qs.length};
  if(G.ev){const prev=store.get('gk:ev:'+G.ev);if(!prev||prev.total<out.total)store.set('gk:ev:'+G.ev,out);store.set('gk:ev:'+G.ev+':last',out)}
- else if(!G.practice){store.set(dayKey(G.ds),out);const best=store.get(bestKey())||0;if(G.total*MPP>best)store.set(bestKey(),G.total*MPP);if(loggedIn())savePending=api('gk_save_result',{p_token:ME.tok,p_day:G.ds,p_total:G.total,p_n:G.qs.length}).catch(()=>{})}
+ else if(!G.practice){pingDay(true);store.set(dayKey(G.ds),out);const best=store.get(bestKey())||0;if(G.total*MPP>best)store.set(bestKey(),G.total*MPP);if(loggedIn())savePending=api('gk_save_result',{p_token:ME.tok,p_day:G.ds,p_total:G.total,p_n:G.qs.length}).catch(()=>{})}
  showRecord();recap(out,true)}
 function shareText(o){if(o.ev){const g=o.res.filter(r=>r.pts==100).length;return `${EVNAME[o.ev]} i Guldkorn ⛏️\n${o.res.map(r=>tier(r.pts,r.timeout).e).join(' ')}\n${o.total} point${g?` og ${g==1?'et guldkorn':g+' guldkorn'}`:''}! Hvor godt husker du året?\n${location.origin+location.pathname}`}const st=streak();const g=o.res.filter(r=>r.pts==100).length;return `Sådan gik mit Guldkorn i dag (${dk(o.ds)}) ⛏️\n${o.res.map(r=>tier(r.pts,r.timeout).e).join(' ')}\nJeg gravede ${fmtM(o.total*MPP)} ned${g?` og fandt ${g==1?'guldkornet':g+' guldkorn'}`:''}!${st>1?`\n🔥 ${st} dage i træk`:''}\nKan du grave dybere? 👇\n${location.origin+location.pathname}`}
 /* ---------- Udfordringer: man sender sin dybde til en ven som et link (#ud=…) ---------- */
@@ -1351,7 +1403,7 @@ function imgSheet(url,name){const d=document.createElement('div');d.className='s
 
 $('#homeBtn').onclick=home;$('#kornBtn').onclick=()=>window.__gkEcon&&window.__gkEcon.shop();$('#logoBtn').onclick=()=>{if(!document.body.classList.contains('playing'))home()};
 function setDayMax(v){dayMax=v}
-window.__GK={LAYERS,FINDS,findOf,findSVG,findCanvas,rng,MPP,freshOrder,markQ,Q,TIERS,judge,daySet,dk,today,dayNum,pad,norm,store,esc,$,api,ONLINE,loadExtras,ME,shuffled,playing,home,pastPool,boost,PIPSVG,setAlt,setDayMax,dayKey,loggedIn,streak,tier,fmtM,MPP,countUp,shareText,mobile,START,start,recap,bindShare,shareHtml,gkToast,fold,EVNAME};renderAcct();checkMe();
+window.__GK={LAYERS,FINDS,findOf,findSVG,findCanvas,rng,MPP,freshOrder,markQ,Q,TIERS,judge,daySet,dk,today,dayNum,pad,norm,store,esc,$,api,ONLINE,loadExtras,ME,shuffled,playing,home,pastPool,boost,PIPSVG,setAlt,setDayMax,dayKey,loggedIn,streak,tier,fmtM,MPP,countUp,shareText,mobile,START,start,recap,bindShare,shareHtml,gkToast,fold,EVNAME,practice,curG:()=>G};renderAcct();checkMe();
 drawSky();showRecord();intro();
 }
 </script>
@@ -2098,6 +2150,9 @@ if($('#streakBox'))homeHook(store.get(dayKey(today())));
 .btn.snap:hover{filter:brightness(.96)}
 .sharebox .row .btn{flex:1}
 .sheet ol.steps{margin:0;padding-left:22px;display:grid;gap:6px;font-size:15px}
+.mtile.locked{filter:saturate(.35);opacity:.8}
+@keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.nudge{animation:nudge .3s 2}
+.chk{display:flex!important;gap:10px;align-items:flex-start;font-weight:600!important;font-size:14px}.chk input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#c98a1b}
 .linkbox{display:grid;gap:4px;margin-top:8px}.linkbox .inp{font-size:16px;width:100%}.linkbox small{color:var(--mute)}
 a.btn.snap{display:block;text-align:center;text-decoration:none}
 .warnapp{background:#fff3bf;color:#5c3c00;border-radius:10px;padding:8px 10px;margin:0;font-size:14px}
@@ -2266,7 +2321,7 @@ const when=s=>{try{return new Date(s).toLocaleString('da-DK',{day:'numeric',mont
 function addDays(ds,n){const d=new Date(dayNum(ds)*864e5+n*864e5);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}
 function tc(q){const c={};q.all.forEach(e=>c[e.pts]=(c[e.pts]||0)+1);return `<div class="tc">${TORDER.filter(p=>c[p]).map(p=>`<span style="background:${TIERS[p].c}" title="${esc(TIERS[p].n)}">${p}: ${c[p]}</span>`).join('')}</div>`}
 function nextDate(){const m={};const t=today();for(let i=0;i<60;i++){const ds=addDays(t,i);daySet(ds).forEach(ix=>{if(!(ix in m))m[ix]=ds})}return m}
-const TABS=()=>[...(ONLINE?[['lb','Leaderboard'],['players','Spillere'],['answers','Seneste svar'],['rejected','Afviste svar'],['nyt','Nytårstale']]:[['rejected','Afviste svar']]),['lists','Svarlister'],['plan','Plan']];
+const TABS=()=>[...(ONLINE?[['lb','Leaderboard'],['players','Spillere'],['answers','Seneste svar'],['stats','Statistik'],['rejected','Afviste svar'],['nyt','Nytårstale'],['news','Nyhedsbrev']]:[['rejected','Afviste svar']]),['lists','Svarlister'],['plan','Plan']];
 function render(){
  const tot=Q.reduce((s,q)=>s+q.all.length,0);
  const st=[[Q.length,'spørgsmål'],[tot.toLocaleString('da-DK'),'gyldige svar']];
@@ -2299,6 +2354,24 @@ function render(){
   P.querySelectorAll('[data-ok]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.ok,r=rows[i];const v=$('#ap'+i).value.trim();if(!v)return;b.disabled=true;b.textContent='Gemmer …';
    try{await addAnswers(r.qid,[v],+$('#pp'+i).value);b.closest('tr').innerHTML=`<td colspan="9" class="mute">✓ »${esc(v)}« er nu et gyldigt svar på ${esc(qName(r.qid))}</td>`}catch(err){b.disabled=false;b.textContent=err.message=='Forkert kode'?'Forkert kode':'Prøv igen'}});
   if($('#rjClear'))$('#rjClear').onclick=()=>{store.set('gk:rejected',[]);render()}}
+ else if(tab=='stats'){P.innerHTML='<div class="box"><h3>Spillere pr. dag</h3><div id="stA" class="mute">Henter …</div></div>';
+  api('gk_stats',{p_code:CODE}).then(r=>{if(!r||r.error)throw 0;const sm=innerWidth<600;const D=r.days.filter(x=>x.day<=today()).slice(sm?-14:-30);
+   const val=x=>x.played!=null?Math.max(x.played,x.accounts):x.accounts+x.guests_est,est=x=>x.played==null;
+   const mx=Math.max(1,...D.map(x=>Math.max(val(x),x.visitors||0)));const W=sm?360:720,H=sm?220:240,L=30,B=34,bw=(W-L-8)/D.length;
+   const yv=v=>H-B-(v/mx)*(H-B-14);const tk=[0,Math.round(mx/2),mx];
+   const bars=D.map((x,i)=>{const X=L+i*bw,v=val(x),vi=x.visitors;const dd=x.day.slice(8)+'/'+x.day.slice(5,7);
+    return `<g><title>${dd}: ${vi!=null?vi+' besøgende, ':''}${v} spillede${est(x)?' (anslået)':''}</title>${vi!=null?`<rect x="${(X+1).toFixed(1)}" y="${yv(vi).toFixed(1)}" width="${(bw-2).toFixed(1)}" height="${(H-B-yv(vi)).toFixed(1)}" rx="2" fill="#c9d8e6"/>`:''}<rect x="${(X+bw*.2).toFixed(1)}" y="${yv(v).toFixed(1)}" width="${(bw*.6).toFixed(1)}" height="${(H-B-yv(v)).toFixed(1)}" rx="2" fill="${est(x)?'#e8c98a':'#d99a1e'}"/>${i%(sm?2:3)==0||i==D.length-1?`<text x="${(X+bw/2).toFixed(1)}" y="${H-B+16}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">${dd}</text>`:''}</g>`}).join('');
+   const today_=D[D.length-1]||{},sum7=D.slice(-7).reduce((a,x)=>a+val(x),0);
+   $('#stA').innerHTML=`<div class="stats3" style="margin:0 0 12px"><div><b>${val(today_)}</b>spillede i dag</div><div><b>${today_.visitors!=null?today_.visitors:'–'}</b>besøgende i dag</div><div><b>${sum7}</b>spil de sidste 7 dage</div></div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;color:var(--ink)" role="img" aria-label="Spillere pr. dag">${tk.map(v=>`<line x1="${L}" x2="${W-4}" y1="${yv(v)}" y2="${yv(v)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${yv(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${v}</text>`).join('')}${bars}</svg>
+    <p class="mute" style="margin:6px 0 0"><span style="color:#d99a1e">■</span> spillede dagens spil &nbsp; <span style="color:#c9d8e6">■</span> besøgende &nbsp; <span style="color:#e8c98a">■</span> anslået (før tællingen startede${r.tracking_since?' '+esc(r.tracking_since):''}: konti + gæstesvar ÷ 5). Hold musen over en søjle for tallene. Konti i alt: <b>${r.accounts_total}</b> · tilmeldt nyhedsbrev: <b>${r.newsletter_total}</b>.</p>`})
+   .catch(()=>{$('#stA').textContent='Kunne ikke hente. Har du kørt supabase-opdatering-statistik-og-mail.sql i Supabase?'})}
+ else if(tab=='news'){P.innerHTML='<div class="box"><h3>Nyhedsbrev</h3><div id="nwA" class="mute">Henter …</div></div>';
+  api('gk_newsletter',{p_code:CODE}).then(L=>{if(!Array.isArray(L))throw 0;
+   $('#nwA').innerHTML=`<p style="margin:0 0 8px"><b>${L.length}</b> har sagt ja til nyhedsbrevet.</p>${L.length?`<div class="bar" style="margin-bottom:8px"><button class="btn small go" id="nwCopy">Kopiér alle mails</button></div><table><thead><tr><th>Brugernavn</th><th>Mail</th><th>Tilmeldt</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.username)}</td><td>${esc(x.email)}</td><td>${esc(String(x.since||'').slice(0,10))}</td></tr>`).join('')}</tbody></table>`:''}
+    <p class="mute" style="margin:8px 0 0">Send nyhedsbrevet med <b>Bcc</b>, så modtagerne ikke kan se hinandens mails – eller sæt listen ind i fx Brevo eller Mailchimp. Husk et afmeldingslink: spillerne kan selv afmelde sig under 📬 i spillet.</p>`;
+   const c=$('#nwCopy');if(c)c.onclick=e=>copy(L.map(x=>x.email).join(', '),e.currentTarget)})
+   .catch(()=>{$('#nwA').textContent='Kunne ikke hente. Har du kørt supabase-opdatering-statistik-og-mail.sql i Supabase?'})}
  else if(tab=='nyt'){P.innerHTML=`<div class="box"><h3>Nytårstale-minen</h3><div id="nyA" class="mute">Henter …</div>
   <h3 style="margin-top:18px">Læg talen ind efter kl. 18 nytårsaften</h3><p class="mute" style="margin:0 0 8px">Når Kongen har holdt talen, så kopiér hele talens tekst (fx fra kongehuset.dk eller dr.dk) og sæt den ind her. Spillet finder selv ordene, og bøjninger tæller med. Så snart du trykker <b>Gem</b>, kan alle spillere se deres resultat. Tester du før talen, så tryk <b>Nulstil talen</b> bagefter.</p>
   <textarea class="inp" id="nyTxt" rows="8" placeholder="Indsæt hele talens tekst her …" style="width:100%"></textarea>
